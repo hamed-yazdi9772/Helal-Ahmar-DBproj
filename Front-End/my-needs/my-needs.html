@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#E31E24">
+<script>
+(function () {
+  try {
+    var savedTheme = localStorage.getItem("crisis-management-theme");
+    document.documentElement.dataset.theme = savedTheme === "dark" ? "dark" : "light";
+  } catch (error) {
+    document.documentElement.dataset.theme = "light";
+  }
+})();
+</script>
+
+<title>نیازهای من | سامانه مدیریت بحران</title>
+<link rel="stylesheet" href="../root.css">
+<link rel="stylesheet" href="css/my-needs.css">
+</head>
+<body>
+<a class="skip-link" href="#mainContent">رفتن به محتوای اصلی</a>
+<div class="app-shell">
+
+  <aside class="sidebar" id="sidebar" aria-label="منوی اصلی">
+   <button class="sidebar-close icon-button" id="sidebarClose" type="button" aria-label="بستن منو"><i data-lucide="x"></i></button>
+
+   <div class="brand">
+    <div class="brand-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="نشان هلال قرمز"><circle cx="24" cy="24" r="19" fill="#E31E24"/><circle cx="32" cy="17" r="17" fill="#FFFFFF"/></svg></div>
+    <div class="brand-text"><h2>سامانه مدیریت بحران</h2><span>با همکاری جمعیت هلال احمر</span></div>
+   </div>
+
+   <div class="sidebar-section">
+    <span class="sidebar-label">گزارش‌دهنده منطقه</span>
+    <nav class="sidebar-nav" aria-label="گزارش‌دهنده منطقه">
+     <a href="#" class="nav-item"><i data-lucide="layout-dashboard"></i><span>داشبورد</span></a>
+     <a href="my-needs.html" class="nav-item active" aria-current="page"><i data-lucide="clipboard-list"></i><span>نیازهای من</span></a>
+     <a href="../map/map.html" class="nav-item"><i data-lucide="map"></i><span>نقشه بحران</span></a>
+     <a href="../profile/profile.html" class="nav-item"><i data-lucide="user-round"></i><span>پروفایل من</span></a>
+    </nav>
+   </div>
+
+   <div class="sidebar-footer">
+    <div class="sidebar-status"><span class="status-dot"></span><span>سامانه فعال است</span></div>
+    <div class="sidebar-user">
+     <div class="user-avatar"><i data-lucide="user-round"></i></div>
+     <div class="user-info"><strong id="sidebarUserName">کاربر گزارش‌دهنده</strong><span>گزارش‌دهنده منطقه</span></div>
+     <i data-lucide="ellipsis-vertical"></i>
+    </div>
+   </div>
+  </aside>
+
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="بستن منو"></button>
+
+  <div class="main-wrapper">
+   <header class="topbar">
+    <div class="topbar-right">
+     <button class="icon-button" id="sidebarToggle" type="button" aria-label="باز و بسته کردن منو" aria-controls="sidebar" aria-expanded="false"><i data-lucide="panel-right"></i></button>
+     <div class="page-heading"><h1>نیازهای ثبت‌شده من</h1><p>گزارش‌دهنده <span class="sep" aria-hidden="true"><i data-lucide="chevron-left"></i></span> <b>نیازهای من</b></p></div>
+    </div>
+    <div class="topbar-left">
+     <div class="system-status"><span class="status-dot"></span><span>وضعیت سامانه: آنلاین</span></div>
+     <button class="icon-button" type="button" aria-label="اعلان‌ها"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
+     <button class="icon-button" id="themeToggle" type="button" aria-label="فعال‌سازی حالت تیره" title="حالت تیره" aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true"><i data-lucide="moon"></i></span></button>
+     <a class="header-profile" href="../profile/profile.html" aria-label="پروفایل من"><div class="user-avatar"><i data-lucide="user-round"></i></div><span id="headerUserName">کاربر گزارش‌دهنده</span></a>
+    </div>
+   </header>
+   <main class="main-content" id="mainContent">
+   <section class="page-header">
+    <div><h2 class="page-title">نیازهای من</h2><p class="page-description">نیازهای ثبت‌شده توسط شما را در محدوده مسئولیتتان مشاهده و وضعیت پوشش آن‌ها را پیگیری کنید.</p></div>
+    <button class="btn btn-primary" id="openNeedCreate" type="button"><i data-lucide="plus"></i> ثبت نیاز جدید</button>
+   </section>
+   <section class="need-stats" aria-label="خلاصه وضعیت نیازها">
+    <article class="stat-card"><div class="stat-icon red"><i data-lucide="clipboard-list"></i></div><div class="stat-info"><span class="stat-label">کل نیازهای ثبت‌شده</span><strong class="stat-value" id="allNeeds">۰</strong><span class="stat-foot">ثبت‌شده توسط شما</span></div></article>
+    <article class="stat-card"><div class="stat-icon orange"><i data-lucide="clock"></i></div><div class="stat-info"><span class="stat-label">بدون تخصیص / در انتظار تأمین</span><strong class="stat-value warn-value" id="pendingNeeds">۰</strong><span class="stat-foot">در انتظار اقدام</span></div></article>
+    <article class="stat-card"><div class="stat-icon blue"><i data-lucide="truck"></i></div><div class="stat-info"><span class="stat-label">در حال تأمین</span><strong class="stat-value info-value" id="progressNeeds">۰</strong><span class="stat-foot">دارای تخصیص فعال</span></div></article>
+    <article class="stat-card"><div class="stat-icon green"><i data-lucide="circle-check"></i></div><div class="stat-info"><span class="stat-label">تأمین‌شده</span><strong class="stat-value success-value" id="coveredNeeds">۰</strong><span class="stat-foot">تخصیص تکمیل‌شده</span></div></article>
+   </section>
+   <section class="card needs-card">
+    <div class="section-heading"><div><h2 class="card-title">فهرست نیازهای من</h2><p class="muted small">این فهرست فقط نیازهای ثبت‌شده توسط حساب گزارش‌دهنده فعلی را نمایش می‌دهد.</p></div><span class="result-count" id="needResultCount">۰ نیاز</span></div>
+    <div class="filters">
+     <label class="search-box"><i data-lucide="search" aria-hidden="true"></i><input id="needSearch" type="search" placeholder="جست‌وجو بر اساس کد یا نوع نیاز..." aria-label="جست‌وجوی نیازها"></label>
+     <select class="form-control" id="needRegionFilter" aria-label="فیلتر منطقه"><option value="">همه مناطق مسئولیت</option></select>
+     <select class="form-control" id="needTypeFilter" aria-label="فیلتر نوع نیاز"><option value="">همه انواع نیاز</option><option>آب آشامیدنی</option><option>غذا</option><option>دارو</option><option>چادر و اسکان</option><option>تیم پزشکی</option><option>حمل‌ونقل</option></select>
+     <select class="form-control" id="needStatusFilter" aria-label="فیلتر وضعیت پوشش"><option value="">همه وضعیت‌های پوشش</option><option value="pending">بدون تخصیص / در انتظار تأمین</option><option value="progress">در حال تأمین</option><option value="covered">تأمین‌شده</option></select>
+    </div>
+    <div class="table-container">
+     <table><thead><tr><th>کد نیاز</th><th>نوع نیاز</th><th>منطقه</th><th>اولویت</th><th>وضعیت پوشش</th><th>عملیات</th></tr></thead><tbody id="needRows"></tbody></table>
+     <div class="empty-state" id="needEmpty" hidden>نیازی با این مشخصات پیدا نشد.</div>
+    </div>
+   </section>
+   <p class="privacy-note"><i data-lucide="lock"></i>اطلاعات این صفحه محدود به نیازهایی است که توسط حساب گزارش‌دهنده فعلی ثبت شده‌اند.</p>
+   <p class="demo-note">این نسخه با داده‌های آزمایشی اجرا می‌شود؛ ذخیره‌سازی دائمی و کنترل دسترسی واقعی پس از اتصال به بک‌اند انجام می‌شود.</p>
+  </main>
+ </div>
+</div>
+
+<dialog class="app-dialog" id="needDialog" aria-labelledby="needDialogTitle">
+ <form id="needForm">
+  <div class="dialog-head"><div><h2 id="needDialogTitle">ثبت نیاز جدید</h2><p class="muted small">نیاز را برای یکی از مناطق تحت مسئولیت خود ثبت کنید.</p></div><button type="button" class="icon-btn" id="closeNeedDialog" aria-label="بستن"><i data-lucide="x"></i></button></div>
+  <div class="form-grid">
+   <label class="form-group"><span>کد نیاز</span><input class="form-control" id="needCode" required maxlength="30" placeholder="مثلاً N-006"></label>
+   <label class="form-group"><span>نوع نیاز</span><select class="form-control" id="needType" required><option value="">انتخاب نوع نیاز</option><option>آب آشامیدنی</option><option>غذا</option><option>دارو</option><option>چادر و اسکان</option><option>تیم پزشکی</option><option>حمل‌ونقل</option></select></label>
+   <label class="form-group"><span>منطقه</span><select class="form-control" id="needRegion" required><option value="">انتخاب منطقه تحت مسئولیت</option></select></label>
+   <label class="form-group"><span>اولویت</span><select class="form-control" id="needPriority" required><option value="">انتخاب اولویت</option><option value="urgent">فوری</option><option value="high">زیاد</option><option value="normal">عادی</option></select></label>
+  </div>
+  <p class="form-hint">وضعیت پوشش، مقدار تخصیص‌یافته و زمان شروع و پایان از رابطه تخصیص خوانده می‌شوند و در فرم ثبت نیاز تغییر داده نمی‌شوند.</p>
+  <div class="dialog-actions"><button class="btn btn-primary" type="submit">ثبت نیاز</button><button class="btn btn-outline" type="button" id="cancelNeed">انصراف</button></div>
+  <p class="form-message" id="needMessage" role="status" aria-live="polite"></p>
+ </form>
+</dialog>
+<dialog class="app-dialog details-dialog" id="needDetails" aria-labelledby="detailsTitle">
+ <div class="dialog-head"><div><h2 id="detailsTitle">جزئیات نیاز</h2><p class="muted small">وضعیت پوشش و اطلاعات تخصیص‌های مرتبط</p></div><button type="button" class="icon-btn" id="closeNeedDetails" aria-label="بستن"><i data-lucide="x"></i></button></div>
+ <div id="needDetailsContent"></div>
+</dialog>
+<script src="../assets/js/lucide.min.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script src="js/my-needs.js" defer></script>
+</body></html>

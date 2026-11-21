@@ -1,0 +1,56 @@
+/* صفحه ۴: پروفایل من — اجزای اختصاصی؛ پوسته، توکن‌ها و دکمه‌ها از root.css */
+.page-header{align-items:center;padding:23px 26px;margin-bottom:23px;border-radius:18px;background:linear-gradient(110deg,rgba(227,30,36,.10),rgba(227,30,36,.025) 58%,transparent);border:1px solid rgba(227,30,36,.10)}
+.page-header .page-title{margin:0 0 6px}
+.badge{display:inline-flex;align-items:center;padding:8px 15px;border-radius:99px;background:var(--primary);color:#fff;font-size:11px;font-weight:700;box-shadow:0 5px 14px rgba(227,30,36,.16)}
+
+.profile-layout{display:grid;grid-template-columns:285px minmax(0,1fr);gap:22px;align-items:start}
+.profile-identity{text-align:center;padding:27px 22px;position:sticky;top:18px;overflow:hidden}
+.profile-identity:before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,#FF8A8D,#E31E24,#991B1F)}
+.profile-avatar{width:82px;height:82px;border-radius:28px;margin:0 auto 13px;display:grid;place-items:center;background:linear-gradient(145deg,#FFF0F0,#F8C7C9);color:var(--primary);font-size:31px;font-weight:800;border:4px solid var(--bg-card);box-shadow:0 8px 22px rgba(227,30,36,.12)}
+.profile-identity h2{font-size:16px;margin:0 0 5px}
+.profile-email{font-size:11px;color:var(--text-2);direction:ltr}
+.role-label{display:inline-flex;margin-top:12px;padding:5px 14px;border-radius:99px;background:var(--primary-soft);color:var(--primary);font-size:11px;font-weight:600}
+.identity-divider{height:1px;background:var(--border);margin:20px 0 12px}
+.identity-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:12px}
+.identity-row span{color:var(--text-2)}
+.identity-note{font-size:10px;color:var(--text-2);line-height:1.9;margin:17px 0 0;text-align:right}
+
+.profile-sections{display:grid;gap:18px}
+.section-card{padding:24px;border-radius:19px}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.section-card .card-title{font-size:15px;margin:0 0 5px}
+.section-icon{width:41px;height:41px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#FFF0F0,#FBDADB);color:var(--primary);flex:none}
+.section-icon [data-lucide]{width:20px;height:20px}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.field{margin-bottom:15px;min-width:0}
+.field label{display:block;font-size:11px;margin-bottom:8px;color:var(--text)}
+.field input,.field select{width:100%;height:45px;padding:0 12px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text);outline:none;font-size:12px;transition:border .15s,box-shadow .15s}
+.field input:focus,.field select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.field input[readonly]{opacity:.75}
+.field-help{font-size:10px;color:var(--text-2);line-height:1.7;display:block;margin-top:5px}
+.form-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--border);padding-top:16px;margin-top:2px}
+
+.skill-tags{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:20px}
+.skill-tag{display:inline-flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:9px 11px;font-size:11px;color:var(--text)}
+.skill-tag b{font-size:10px;font-weight:600;color:var(--primary);background:var(--primary-soft);padding:3px 7px;border-radius:5px}
+.skill-tag button{display:grid;place-items:center;border:0;background:transparent;color:var(--text-2);padding:0 2px}
+.skill-tag button [data-lucide]{width:15px;height:15px}
+.skill-tag button:hover{color:var(--danger)}
+.add-skill-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+.add-skill-row .field{margin:0}
+.add-skill-btn{white-space:nowrap;height:45px;border:1px solid var(--primary);background:var(--primary-soft);color:var(--primary)}
+.add-skill-btn:hover{background:var(--primary);color:#fff}
+
+.toast{position:fixed;bottom:22px;left:22px;z-index:3100;background:var(--text);color:var(--bg-card);padding:12px 16px;border-radius:10px;font-size:11px;box-shadow:var(--shadow-md);opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* Dark Mode — سطوح اختصاصی صفحه */
+html[data-theme="dark"] .profile-avatar{background:linear-gradient(145deg,#4A2022,#6A2B2E)}
+html[data-theme="dark"] .section-icon{background:linear-gradient(145deg,#4A2022,#5C282B)}
+html[data-theme="dark"] .page-header{background:linear-gradient(110deg,rgba(255,85,90,.14),rgba(255,85,90,.03) 58%,transparent);border-color:rgba(255,85,90,.18)}
+
+@media(max-width:1050px){.profile-layout{grid-template-columns:230px minmax(0,1fr)}}
+@media(max-width:800px){.profile-layout{grid-template-columns:1fr}.profile-identity{position:static}.profile-identity .identity-divider{max-width:420px;margin:18px auto 12px}.profile-identity .identity-row{max-width:420px;margin:auto}}
+@media(max-width:700px){.page-header{padding:18px;align-items:flex-start;flex-direction:column}.form-actions{align-items:stretch;flex-direction:column}.form-actions .btn{width:100%}}
+@media(max-width:560px){.form-grid{grid-template-columns:1fr}.add-skill-row{grid-template-columns:1fr 1fr}.add-skill-btn{grid-column:1/-1;width:100%}.section-card{padding:17px}}

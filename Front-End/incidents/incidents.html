@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#E31E24">
+<script>
+(function () {
+  try {
+    var savedTheme = localStorage.getItem("crisis-management-theme");
+    document.documentElement.dataset.theme = savedTheme === "dark" ? "dark" : "light";
+  } catch (error) {
+    document.documentElement.dataset.theme = "light";
+  }
+})();
+</script>
+  <title>حادثه‌ها | سامانه مدیریت بحران</title>
+  <!-- Design System مشترک پروژه؛ این صفحه root.css مستقل ندارد. -->
+  <link rel="stylesheet" href="../root.css">
+  <link rel="stylesheet" href="css/incidents.css">
+</head>
+<body>
+<a class="skip-link" href="#mainContent">رفتن به محتوای اصلی</a>
+<div class="app-shell">
+
+  <aside class="sidebar" id="sidebar" aria-label="منوی اصلی">
+   <button class="sidebar-close icon-button" id="sidebarClose" type="button" aria-label="بستن منو"><i data-lucide="x"></i></button>
+
+   <div class="brand">
+    <div class="brand-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="نشان هلال قرمز"><circle cx="24" cy="24" r="19" fill="#E31E24"/><circle cx="32" cy="17" r="17" fill="#FFFFFF"/></svg></div>
+    <div class="brand-text"><h2>سامانه مدیریت بحران</h2><span>با همکاری جمعیت هلال احمر</span></div>
+   </div>
+
+   <div class="sidebar-section">
+    <span class="sidebar-label">منوی اصلی</span>
+    <nav class="sidebar-nav" aria-label="منوی اصلی">
+     <a href="../map/map.html" class="nav-item"><i data-lucide="map"></i><span>نقشه بحران</span></a>
+     <a href="#" class="nav-item"><i data-lucide="layout-dashboard"></i><span>داشبورد مدیر</span></a>
+     <a href="incidents.html" class="nav-item active" aria-current="page"><i data-lucide="siren"></i><span>حادثه‌ها</span><span class="nav-badge">۳</span></a>
+     <a href="../regions/regions.html" class="nav-item"><i data-lucide="map-pin"></i><span>مناطق</span></a>
+     <a href="#" class="nav-item"><i data-lucide="clipboard-list"></i><span>نیازها</span><span class="nav-badge">۲۸</span></a>
+     <a href="#" class="nav-item"><i data-lucide="users"></i><span>تیم‌های امدادی</span></a>
+     <a href="../volunteers/volunteers.html" class="nav-item"><i data-lucide="user-round-check"></i><span>داوطلبان</span></a>
+     <a href="../allocation/allocation.html" class="nav-item"><i data-lucide="clipboard-check"></i><span>تخصیص</span></a>
+     <a href="#" class="nav-item"><i data-lucide="package"></i><span>منابع و انبار</span></a>
+     <a href="#" class="nav-item"><i data-lucide="chart-no-axes-combined"></i><span>گزارش‌ها</span></a>
+    </nav>
+   </div>
+
+   <div class="sidebar-footer">
+    <div class="sidebar-status"><span class="status-dot"></span><span>سامانه فعال است</span></div>
+    <div class="sidebar-user">
+     <div class="user-avatar"><i data-lucide="user-round"></i></div>
+     <div class="user-info"><strong id="sidebarUserName">مدیر سیستم</strong><span>مدیر بحران</span></div>
+     <i data-lucide="ellipsis-vertical"></i>
+    </div>
+   </div>
+  </aside>
+
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="بستن منو"></button>
+
+  <div class="main-wrapper">
+   <header class="topbar">
+    <div class="topbar-right">
+     <button class="icon-button" id="sidebarToggle" type="button" aria-label="باز و بسته کردن منو" aria-controls="sidebar" aria-expanded="false"><i data-lucide="panel-right"></i></button>
+     <div class="page-heading"><h1>مدیریت حادثه‌ها</h1><p>مدیریت بحران <span class="sep" aria-hidden="true"><i data-lucide="chevron-left"></i></span> <b>حادثه‌ها</b></p></div>
+    </div>
+    <div class="topbar-left">
+     <div class="system-status"><span class="status-dot"></span><span>وضعیت سامانه: آنلاین</span></div>
+     <button class="icon-button" type="button" aria-label="اعلان‌ها"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
+     <button class="icon-button" id="themeToggle" type="button" aria-label="فعال‌سازی حالت تیره" title="حالت تیره" aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true"><i data-lucide="moon"></i></span></button>
+     <a class="header-profile" href="../profile/profile.html" aria-label="پروفایل من"><div class="user-avatar"><i data-lucide="user-round"></i></div><span id="headerUserName">مدیر سیستم</span></a>
+    </div>
+   </header>
+   <main class="main-content" id="mainContent">
+      <section class="page-header">
+        <div>
+          <h2 class="page-title">حادثه‌ها</h2>
+          <p class="page-description">فهرست حوادث را مدیریت کنید، شدت آن‌ها را بررسی و مناطق آسیب‌دیده را مشاهده کنید.</p>
+        </div>
+        <button class="btn btn-primary" id="openCreate" type="button"><span aria-hidden="true">＋</span> ثبت حادثه جدید</button>
+      </section>
+
+      <section class="stats-grid incident-stats" aria-label="خلاصه حادثه‌ها">
+        <article class="stat-card"><div class="stat-icon red"><i data-lucide="siren"></i></div><div class="stat-info"><span class="stat-label">کل حادثه‌ها</span><strong class="stat-value" id="totalCount">۰</strong><span class="stat-foot">تمام حوادث ثبت‌شده</span></div></article>
+        <article class="stat-card"><div class="stat-icon orange"><i data-lucide="activity"></i></div><div class="stat-info"><span class="stat-label">حوادث فعال</span><strong class="stat-value" id="activeCount">۰</strong><span class="stat-foot">بدون تاریخ پایان</span></div></article>
+        <article class="stat-card"><div class="stat-icon red"><i data-lucide="triangle-alert"></i></div><div class="stat-info"><span class="stat-label">شدت بحرانی</span><strong class="stat-value danger-value" id="criticalCount">۰</strong><span class="stat-foot">حادثه‌های فعال با شدت بحرانی</span></div></article>
+        <article class="stat-card"><div class="stat-icon blue"><i data-lucide="map-pinned"></i></div><div class="stat-info"><span class="stat-label">مناطق آسیب‌دیده</span><strong class="stat-value" id="regionCount">۰</strong><span class="stat-foot">مجموع ارتباط‌های حادثه و منطقه</span></div></article>
+      </section>
+
+      <section class="card filter-card">
+        <div class="filter-heading">
+          <div>
+            <h2 class="card-title">فهرست حادثه‌ها</h2>
+            <p class="muted small">جست‌وجو و فیلتر بر اساس نوع و شدت حادثه</p>
+          </div>
+          <span class="result-count" id="resultCount" aria-live="polite">۰ حادثه</span>
+        </div>
+
+        <div class="filters">
+          <label class="search-box">
+            <i data-lucide="search" aria-hidden="true"></i>
+            <input id="searchInput" type="search" placeholder="جست‌وجو بر اساس نام یا کد حادثه..." autocomplete="off">
+          </label>
+          <label class="filter-field">
+            <span class="filter-label">نوع حادثه</span>
+            <select class="form-control" id="typeFilter">
+              <option value="">همه نوع‌ها</option>
+              <option>سیل</option><option>زلزله</option><option>آتش‌سوزی</option><option>رانش زمین</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span class="filter-label">شدت حادثه</span>
+            <select class="form-control" id="severityFilter">
+              <option value="">همه شدت‌ها</option>
+              <option>بحرانی</option><option>زیاد</option><option>متوسط</option><option>کم</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span class="filter-label">وضعیت زمانی</span>
+            <select class="form-control" id="statusFilter">
+              <option value="">همه وضعیت‌ها</option>
+              <option value="active">فعال</option><option value="closed">پایان‌یافته</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>کد حادثه</th><th>نام حادثه</th><th>نوع</th><th>شدت</th>
+                <th>تاریخ شروع</th><th>مدت</th><th>تاریخ پایان</th>
+                <th>مناطق آسیب‌دیده</th><th>وضعیت</th><th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="incidentRows"></tbody>
+          </table>
+          <div class="empty-state" id="emptyState" hidden>
+            <span class="empty-icon" aria-hidden="true"><i data-lucide="search-x"></i></span>
+            <strong>حادثه‌ای پیدا نشد</strong>
+            <span>عبارت جست‌وجو یا فیلترها را تغییر دهید.</span>
+          </div>
+        </div>
+        <p class="table-note">مدت حادثه از تاریخ شروع تا تاریخ پایان محاسبه می‌شود؛ برای حادثه فعال، محاسبه تا امروز ادامه دارد.</p>
+      </section>
+    </main>
+  </div>
+</div>
+
+<dialog class="incident-dialog" id="incidentDialog" aria-labelledby="dialogTitle">
+  <form id="incidentForm" method="dialog">
+    <div class="dialog-head">
+      <div><h2 id="dialogTitle">ثبت حادثه جدید</h2><p class="muted small">اطلاعات را مطابق ویژگی‌های موجود در ERD وارد کنید.</p></div>
+      <button type="button" class="icon-btn" id="closeDialog" aria-label="بستن"><i data-lucide="x"></i></button>
+    </div>
+    <div class="form-grid">
+      <label class="form-group">
+        <span class="form-label">نام حادثه</span>
+        <input class="form-control" id="incidentName" required maxlength="100" placeholder="مثلاً سیل شمال کشور">
+      </label>
+      <label class="form-group">
+        <span class="form-label">کد حادثه</span>
+        <input class="form-control" id="incidentCode" required maxlength="30" placeholder="مثلاً INC-005" dir="ltr">
+      </label>
+      <label class="form-group">
+        <span class="form-label">نوع حادثه</span>
+        <select class="form-control" id="incidentType" required>
+          <option value="">انتخاب نوع</option><option>سیل</option><option>زلزله</option><option>آتش‌سوزی</option><option>رانش زمین</option>
+        </select>
+      </label>
+      <label class="form-group">
+        <span class="form-label">شدت</span>
+        <select class="form-control" id="incidentSeverity" required>
+          <option value="">انتخاب شدت</option><option>بحرانی</option><option>زیاد</option><option>متوسط</option><option>کم</option>
+        </select>
+      </label>
+      <label class="form-group">
+        <span class="form-label">تاریخ شروع</span>
+        <input class="form-control" id="startDate" type="date" required>
+      </label>
+      <label class="form-group">
+        <span class="form-label">تاریخ پایان</span>
+        <input class="form-control" id="endDate" type="date">
+      </label>
+      <label class="form-group form-group-wide">
+        <span class="form-label">مناطق آسیب‌دیده</span>
+        <select class="form-control" id="incidentRegions" multiple size="4" aria-describedby="regionsHint">
+          <option>آق‌قلا</option><option>گمیشان</option><option>گنبدکاووس</option>
+          <option>سرپل‌ذهاب</option><option>قصر شیرین</option><option>جنگل‌های حاشیه شهر</option>
+          <option>محور کوهستانی شمال</option>
+        </select>
+        <span class="form-help" id="regionsHint">برای انتخاب چند منطقه، در رایانه کلید Ctrl یا در مک کلید Command را نگه دارید. این موارد در داده نمونه، رابطه حادثه و منطقه را نمایش می‌دهند.</span>
+      </label>
+    </div>
+    <p class="form-hint">مدت حادثه از تاریخ شروع و پایان محاسبه می‌شود. نبودن تاریخ پایان به معنی فعال‌بودن حادثه است.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-primary" type="submit">ذخیره حادثه</button>
+      <button class="btn btn-outline" type="button" id="cancelDialog">انصراف</button>
+    </div>
+    <p class="form-message" id="dialogMessage" role="status" aria-live="polite"></p>
+  </form>
+</dialog>
+
+<dialog class="incident-dialog details-dialog" id="detailsDialog" aria-labelledby="detailsTitle">
+  <div class="dialog-head">
+    <div><h2 id="detailsTitle">جزئیات حادثه</h2><p class="muted small">اطلاعات زمانی و مناطق آسیب‌دیده مرتبط</p></div>
+    <button class="icon-btn" id="closeDetails" aria-label="بستن"><i data-lucide="x"></i></button>
+  </div>
+  <div id="detailsContent"></div>
+</dialog>
+<script src="../assets/js/lucide.min.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script src="js/incidents.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#E31E24">
+<script>
+(function () {
+  try {
+    var savedTheme = localStorage.getItem("crisis-management-theme");
+    document.documentElement.dataset.theme = savedTheme === "dark" ? "dark" : "light";
+  } catch (error) {
+    document.documentElement.dataset.theme = "light";
+  }
+})();
+</script>
+<title>مناطق | سامانه مدیریت بحران</title>
+<link rel="stylesheet" href="../root.css">
+<link rel="stylesheet" href="css/iran-map.css">
+<link rel="stylesheet" href="css/regions.css">
+</head>
+<body>
+<a class="skip-link" href="#mainContent">رفتن به محتوای اصلی</a>
+<div class="app-shell">
+
+  <aside class="sidebar" id="sidebar" aria-label="منوی اصلی">
+   <button class="sidebar-close icon-button" id="sidebarClose" type="button" aria-label="بستن منو"><i data-lucide="x"></i></button>
+
+   <div class="brand">
+    <div class="brand-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="نشان هلال قرمز"><circle cx="24" cy="24" r="19" fill="#E31E24"/><circle cx="32" cy="17" r="17" fill="#FFFFFF"/></svg></div>
+    <div class="brand-text"><h2>سامانه مدیریت بحران</h2><span>با همکاری جمعیت هلال احمر</span></div>
+   </div>
+
+   <div class="sidebar-section">
+    <span class="sidebar-label">منوی اصلی</span>
+    <nav class="sidebar-nav" aria-label="منوی اصلی">
+     <a href="../map/map.html" class="nav-item"><i data-lucide="map"></i><span>نقشه بحران</span></a>
+     <a href="#" class="nav-item"><i data-lucide="layout-dashboard"></i><span>داشبورد مدیر</span></a>
+     <a href="../incidents/incidents.html" class="nav-item"><i data-lucide="siren"></i><span>حادثه‌ها</span><span class="nav-badge">۳</span></a>
+     <a href="../regions/regions.html" class="nav-item active" aria-current="page"><i data-lucide="map-pin"></i><span>مناطق</span></a>
+     <a href="#" class="nav-item"><i data-lucide="clipboard-list"></i><span>نیازها</span><span class="nav-badge">۲۸</span></a>
+     <a href="#" class="nav-item"><i data-lucide="users"></i><span>تیم‌های امدادی</span></a>
+     <a href="../volunteers/volunteers.html" class="nav-item"><i data-lucide="user-round-check"></i><span>داوطلبان</span></a>
+     <a href="../allocation/allocation.html" class="nav-item"><i data-lucide="clipboard-check"></i><span>تخصیص</span></a>
+     <a href="#" class="nav-item"><i data-lucide="package"></i><span>منابع و انبار</span></a>
+     <a href="#" class="nav-item"><i data-lucide="chart-no-axes-combined"></i><span>گزارش‌ها</span></a>
+    </nav>
+   </div>
+
+   <div class="sidebar-footer">
+    <div class="sidebar-status"><span class="status-dot"></span><span>سامانه فعال است</span></div>
+    <div class="sidebar-user">
+     <div class="user-avatar"><i data-lucide="user-round"></i></div>
+     <div class="user-info"><strong id="sidebarUserName">مدیر سیستم</strong><span>مدیر بحران</span></div>
+     <i data-lucide="ellipsis-vertical"></i>
+    </div>
+   </div>
+  </aside>
+
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="بستن منو"></button>
+
+  <div class="main-wrapper">
+   <header class="topbar">
+    <div class="topbar-right">
+     <button class="icon-button" id="sidebarToggle" type="button" aria-label="باز و بسته کردن منو" aria-controls="sidebar" aria-expanded="false"><i data-lucide="panel-right"></i></button>
+     <div class="page-heading"><h1>مدیریت مناطق</h1><p>مدیریت بحران <span class="sep" aria-hidden="true"><i data-lucide="chevron-left"></i></span> <b>مناطق</b></p></div>
+    </div>
+    <div class="topbar-left">
+     <div class="system-status"><span class="status-dot"></span><span>وضعیت سامانه: آنلاین</span></div>
+     <button class="icon-button" type="button" aria-label="اعلان‌ها"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
+     <button class="icon-button" id="themeToggle" type="button" aria-label="فعال‌سازی حالت تیره" title="حالت تیره" aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true"><i data-lucide="moon"></i></span></button>
+     <a class="header-profile" href="../profile/profile.html" aria-label="پروفایل من"><div class="user-avatar"><i data-lucide="user-round"></i></div><span id="headerUserName">مدیر سیستم</span></a>
+    </div>
+   </header>
+   <main class="main-content" id="mainContent">
+   <section class="page-header">
+    <div><h2 class="page-title">مناطق</h2><p class="page-description">مناطق مرتبط با حوادث، ساختار زیرمجموعه‌ها و موقعیت جغرافیایی آن‌ها را مدیریت کنید.</p></div>
+    <button class="btn btn-primary" id="openCreate" type="button"><i data-lucide="plus"></i> ثبت منطقه جدید</button>
+   </section>
+
+   <section class="region-stats" aria-label="خلاصه مناطق">
+    <article class="stat-card"><div class="stat-icon red"><i data-lucide="map-pinned"></i></div><div class="stat-info"><span class="stat-label">کل مناطق</span><strong class="stat-value" id="totalRegions">۰</strong><span class="stat-foot">مناطق ثبت‌شده</span></div></article>
+    <article class="stat-card"><div class="stat-icon orange"><i data-lucide="siren"></i></div><div class="stat-info"><span class="stat-label">مناطق دارای حادثه</span><strong class="stat-value danger-value" id="affectedRegions">۰</strong><span class="stat-foot">مرتبط با یک حادثه</span></div></article>
+    <article class="stat-card"><div class="stat-icon green"><i data-lucide="layers"></i></div><div class="stat-info"><span class="stat-label">مناطق اصلی</span><strong class="stat-value" id="rootRegions">۰</strong><span class="stat-foot">بدون منطقه بالادستی</span></div></article>
+    <article class="stat-card"><div class="stat-icon blue"><i data-lucide="git-branch"></i></div><div class="stat-info"><span class="stat-label">زیرمجموعه‌ها</span><strong class="stat-value info-value" id="childRegions">۰</strong><span class="stat-foot">دارای منطقه بالادستی</span></div></article>
+   </section>
+
+   <div class="region-layout">
+    <section class="card region-list-card">
+     <div class="section-heading"><div><h2 class="card-title">فهرست مناطق</h2><p class="muted small">جست‌وجو، فیلتر و مشاهده ارتباط هر منطقه</p></div><span class="result-count" id="regionResultCount">۰ منطقه</span></div>
+     <div class="region-filters">
+      <label class="search-box"><i data-lucide="search" aria-hidden="true"></i><input id="regionSearch" type="search" placeholder="نام یا کد منطقه..." aria-label="جست‌وجوی منطقه"></label>
+      <select class="form-control" id="incidentFilter" aria-label="فیلتر حادثه"><option value="">همه حوادث</option></select>
+      <select class="form-control" id="hierarchyFilter" aria-label="فیلتر سطح"><option value="">همه سطوح</option><option value="root">مناطق اصلی</option><option value="child">زیرمجموعه‌ها</option></select>
+     </div>
+     <div class="table-container">
+      <table><thead><tr><th>کد منطقه</th><th>نام منطقه</th><th>جمعیت</th><th>منطقه بالادستی</th><th>حادثه مرتبط</th><th>مختصات</th><th>عملیات</th></tr></thead><tbody id="regionRows"></tbody></table>
+      <div class="empty-state" id="regionEmpty" hidden>منطقه‌ای با این مشخصات پیدا نشد.</div>
+     </div>
+    </section>
+    <section class="card tree-card">
+     <div class="section-heading"><div><h2 class="card-title">ساختار مناطق</h2><p class="muted small">رابطه «زیرمجموعه بودن» میان مناطق</p></div></div>
+     <div id="regionTree" class="region-tree"></div>
+    </section>
+   </div>
+
+   <section class="card map-card">
+    <div class="section-heading">
+     <div><h2 class="card-title">موقعیت مناطق</h2><p class="muted small">روی نشانگرها کلیک کنید یا یک منطقه را از فهرست و ساختار درختی انتخاب کنید.</p></div>
+     <label class="tiles-toggle"><input type="checkbox" id="tilesToggle" checked><span>نقشه زمینه آنلاین</span></label>
+    </div>
+    <div id="regionsMap" class="imap" role="application" aria-label="نقشه مناطق"></div>
+    <p class="map-hint" id="mapStatus" role="status" aria-live="polite"></p>
+   </section>
+
+   <p class="demo-note">این نسخه با داده‌های آزمایشی اجرا می‌شود؛ ذخیره‌سازی دائمی، حذف و کنترل دسترسی واقعی پس از اتصال به بک‌اند انجام می‌شود.</p>
+  </main>
+ </div>
+</div>
+
+<dialog class="app-dialog" id="regionDialog" aria-labelledby="regionDialogTitle">
+ <form id="regionForm" novalidate>
+  <div class="dialog-head"><div><h2 id="regionDialogTitle">ثبت منطقه جدید</h2><p class="muted small">کد، نام، جمعیت و مختصات ویژگی‌های منطقه‌اند؛ بالادستی و حادثه از روابط ERD خوانده می‌شوند.</p></div><button type="button" class="icon-btn" id="closeRegionDialog" aria-label="بستن"><i data-lucide="x"></i></button></div>
+  <input type="hidden" id="editingCode">
+  <div class="form-grid">
+   <label class="form-group"><span>کد منطقه</span><input class="form-control" id="regionCode" required maxlength="30" dir="ltr" placeholder="مثلاً REG-010"></label>
+   <label class="form-group"><span>نام منطقه</span><input class="form-control" id="regionName" required maxlength="100" placeholder="نام شهر، روستا یا محدوده"></label>
+   <label class="form-group"><span>جمعیت</span><input class="form-control" id="population" type="number" min="0" step="1" required placeholder="مثلاً ۲۵۰۰۰"></label>
+   <label class="form-group"><span>منطقه بالادستی</span><select class="form-control" id="parentRegion"><option value="">بدون منطقه بالادستی (منطقه اصلی)</option></select></label>
+   <label class="form-group"><span>حادثه مرتبط</span><select class="form-control" id="relatedIncident"><option value="">بدون حادثه مرتبط</option></select></label>
+   <span class="form-group form-spacer" aria-hidden="true"></span>
+   <label class="form-group"><span>عرض جغرافیایی</span><input class="form-control" id="latitude" type="number" step="any" required dir="ltr" placeholder="مثلاً 36.8416"></label>
+   <label class="form-group"><span>طول جغرافیایی</span><input class="form-control" id="longitude" type="number" step="any" required dir="ltr" placeholder="مثلاً 54.4348"></label>
+  </div>
+  <div class="pick-map-row"><span class="muted small">یا موقعیت را روی نقشه انتخاب کنید؛ فرم موقتاً بسته می‌شود و با کلیک روی نقشه بازمی‌گردد.</span><button type="button" class="btn btn-outline" id="pickOnMap">انتخاب روی نقشه</button></div>
+  <div class="dialog-actions"><button class="btn btn-primary" type="submit">ذخیره منطقه</button><button class="btn btn-outline" type="button" id="cancelRegion">انصراف</button></div>
+  <p class="form-message" id="regionMessage" role="status" aria-live="polite"></p>
+ </form>
+</dialog>
+
+<dialog class="app-dialog details-dialog" id="regionDetails" aria-labelledby="detailsTitle">
+ <div class="dialog-head"><div><h2 id="detailsTitle">جزئیات منطقه</h2><p class="muted small">اطلاعات پایه و ارتباطات منطقه</p></div><button type="button" class="icon-btn" id="closeRegionDetails" aria-label="بستن"><i data-lucide="x"></i></button></div>
+ <div id="regionDetailsContent"></div>
+</dialog>
+
+<dialog class="app-dialog confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle">
+ <div class="dialog-head"><div><h2 id="confirmTitle">حذف منطقه</h2><p class="muted small" id="confirmText"></p></div></div>
+ <div class="dialog-actions"><button class="btn btn-danger" type="button" id="confirmYes">حذف منطقه</button><button class="btn btn-outline" type="button" id="confirmNo">انصراف</button></div>
+</dialog>
+
+<script src="../assets/js/lucide.min.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script src="js/iran-map.js" defer></script>
+<script src="js/regions.js" defer></script>
+</body>
+</html>
