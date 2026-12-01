@@ -44,7 +44,7 @@
     <div class="sidebar-status"><span class="status-dot"></span><span>سامانه فعال است</span></div>
     <div class="sidebar-user">
      <div class="user-avatar"><i data-lucide="user-round"></i></div>
-     <div class="user-info"><strong id="sidebarUserName">مریم احمدی</strong><span>داوطلب</span></div>
+     <div class="user-info"><strong id="sidebarUserName">مریم احمدی</strong><span id="sidebarUserRole">داوطلب</span></div>
      <i data-lucide="ellipsis-vertical"></i>
     </div>
    </div>
@@ -66,21 +66,33 @@
     </div>
    </header>
    <main class="main-content" id="mainContent">
- <section class="page-header"><div><h2 class="page-title">پروفایل من</h2><p class="page-description">اطلاعات شخصی و مهارت‌های داوطلبی خود را مشاهده و ویرایش کنید.</p></div><span class="badge">حساب داوطلب</span></section>
+ <section class="page-header"><div><h2 class="page-title">پروفایل من</h2><p class="page-description" id="pageDescription">اطلاعات شخصی و مهارت‌های داوطلبی خود را مشاهده و ویرایش کنید.</p></div><span class="badge" id="roleBadge">حساب داوطلب</span></section>
  <section class="profile-layout">
-  <aside class="card profile-identity"><div class="profile-avatar" id="profileInitial">م</div><h2 id="profileDisplayName">مریم احمدی</h2><p class="profile-email" id="profileDisplayEmail">maryam@example.com</p><span class="role-label">داوطلب</span><div class="identity-divider"></div><div class="identity-row"><span>کد شخص</span><b>۱۰۰۲۴</b></div><div class="identity-row"><span>شهر</span><b id="profileDisplayCity">تهران</b></div><div class="identity-row"><span>تاریخ عضویت در سامانه</span><b>۱۴۰۴/۰۲/۱۵</b></div><p class="identity-note">اطلاعات نمایشی هستند و پس از اتصال به حساب کاربری واقعی جایگزین می‌شوند. تاریخ عضویت سامانه باید از منبع ثبت‌نام دریافت شود.</p></aside>
+  <aside class="card profile-identity"><div class="profile-avatar" id="profileInitial">م</div><h2 id="profileDisplayName">مریم احمدی</h2><p class="profile-email" id="profileDisplayEmail">maryam@example.com</p><span class="role-label" id="profileRole">نقش: داوطلب</span><div class="identity-divider"></div><div class="identity-row"><span>کد شخص</span><b>۱۰۰۲۴</b></div><div class="identity-row"><span>نام کاربری</span><b id="profileDisplayUsername" dir="ltr">maryam_ahmadi</b></div><div class="identity-row"><span>شهر</span><b id="profileDisplayCity">تهران</b></div><div class="identity-row"><span>تاریخ عضویت در سامانه</span><b>۱۴۰۴/۰۲/۱۵</b></div><p class="identity-note">اطلاعات نمایشی هستند و پس از اتصال به حساب کاربری واقعی جایگزین می‌شوند. تاریخ عضویت سامانه باید از منبع ثبت‌نام دریافت شود.</p></aside>
   <div class="profile-sections">
-   <section class="card section-card"><div class="section-heading"><div><h2 class="card-title">اطلاعات شخصی</h2><p class="small muted">مشخصات شخص و اطلاعات داوطلب مطابق ساختار سامانه</p></div><span class="section-icon"><i data-lucide="user-round"></i></span></div>
+   <section class="card section-card" id="personalInfo"><div class="section-heading"><div><h2 class="card-title">اطلاعات شخصی</h2><p class="small muted">مشخصات شخص و اطلاعات داوطلب مطابق ساختار سامانه</p></div><span class="section-icon"><i data-lucide="user-round"></i></span></div>
     <form id="profileForm" novalidate><div class="form-grid">
      <div class="field"><label for="fullName">نام و نام خانوادگی</label><input id="fullName" value="مریم احمدی" autocomplete="name" required></div>
      <div class="field"><label for="email">ایمیل</label><input id="email" type="email" value="maryam@example.com" autocomplete="email" required></div>
      <div class="field"><label for="phone">شماره تلفن</label><input id="phone" type="tel" inputmode="tel" value="09120000000" autocomplete="tel" required></div>
+     <div class="field"><label for="username">نام کاربری</label><input id="username" value="maryam_ahmadi" dir="ltr" autocomplete="username" required><small class="field-help">۳ تا ۳۰ کاراکتر: حروف انگلیسی، عدد و _</small></div>
      <div class="field"><label for="city">شهر محل فعالیت</label><input id="city" value="تهران" required></div>
      <div class="field"><label for="birthDate">تاریخ تولد</label><input id="birthDate" inputmode="numeric" placeholder="مثلاً ۱۳۷۸/۰۵/۱۲" value="۱۳۷۸/۰۵/۱۲"></div>
      <div class="field"><label for="age">سن</label><input id="age" type="number" min="1" max="120" value="۲۷" readonly><small class="field-help">سن در نسخه متصل به سامانه از تاریخ تولد محاسبه می‌شود.</small></div>
     </div><div class="form-actions"><span class="small muted">تغییرات این نسخه فقط در همین پیش‌نمایش اعمال می‌شوند.</span><button class="btn btn-primary" type="submit">ذخیره تغییرات</button></div></form>
    </section>
-   <section class="card section-card"><div class="section-heading"><div><h2 class="card-title">مهارت‌های من</h2><p class="small muted">مهارت‌ها و سطح هر مهارت را مدیریت کنید.</p></div><span class="section-icon"><i data-lucide="sparkles"></i></span></div>
+   <section class="card section-card" id="accountSettings"><div class="section-heading"><div><h2 class="card-title">تنظیمات حساب</h2><p class="small muted">رمز عبور و اطلاعات حساب خود را مدیریت کنید.</p></div><span class="section-icon"><i data-lucide="settings"></i></span></div>
+    <div class="settings-actions">
+     <button class="btn btn-outline" id="changePasswordBtn" type="button" aria-expanded="false" aria-controls="passwordForm"><i data-lucide="key-round"></i> تغییر رمز عبور</button>
+     <button class="btn btn-outline" id="editInfoBtn" type="button"><i data-lucide="user-pen"></i> تغییر اطلاعات شخصی</button>
+    </div>
+    <form id="passwordForm" class="password-form" hidden novalidate><div class="form-grid">
+     <div class="field"><label for="currentPassword">رمز عبور فعلی</label><input id="currentPassword" type="password" autocomplete="current-password" required></div>
+     <div class="field"><label for="newPassword">رمز عبور جدید</label><input id="newPassword" type="password" autocomplete="new-password" required><small class="field-help">حداقل ۸ کاراکتر.</small></div>
+     <div class="field"><label for="confirmPassword">تکرار رمز عبور جدید</label><input id="confirmPassword" type="password" autocomplete="new-password" required></div>
+    </div><div class="form-actions"><span class="small muted">تغییر رمز عبور در این نسخه فقط پیش‌نمایش است.</span><button class="btn btn-primary" type="submit">ثبت رمز جدید</button></div></form>
+   </section>
+   <section class="card section-card" id="skillsSection" data-roles="volunteer"><div class="section-heading"><div><h2 class="card-title">مهارت‌های من</h2><p class="small muted">مهارت‌ها و سطح هر مهارت را مدیریت کنید.</p></div><span class="section-icon"><i data-lucide="sparkles"></i></span></div>
     <div id="skillTags" class="skill-tags">
      <span class="skill-tag" data-skill="کمک‌های اولیه"><span>کمک‌های اولیه</span><b>متوسط</b><button type="button" aria-label="حذف مهارت کمک‌های اولیه"><i data-lucide="x"></i></button></span>
      <span class="skill-tag" data-skill="رانندگی"><span>رانندگی</span><b>پیشرفته</b><button type="button" aria-label="حذف مهارت رانندگی"><i data-lucide="x"></i></button></span>
