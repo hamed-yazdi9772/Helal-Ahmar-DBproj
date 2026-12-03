@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.api.routers import auth
+from app.api.routers import auth, crisis_map
 from app.core.config import settings
 
 app = FastAPI(
@@ -12,6 +12,11 @@ app = FastAPI(
 
 app.include_router(
     auth.router,
+    prefix=settings.API_PREFIX,
+)
+
+app.include_router(
+    crisis_map.router,
     prefix=settings.API_PREFIX,
 )
 
