@@ -1,6 +1,10 @@
+
 from datetime import datetime, timedelta, timezone
 
+import hashlib
+import secrets
 import jwt
+
 from pwdlib import PasswordHash
 
 from app.core.config import settings
@@ -51,4 +55,22 @@ def decode_access_token(token: str) -> dict:
         token,
         settings.JWT_SECRET_KEY,
         algorithms=[settings.JWT_ALGORITHM],
+    )
+
+
+def generate_reset_code() -> str:
+    """Generate a secure six-digit password reset code."""
+    return f"{secrets.randbelow(1_000_000):06d}"
+
+
+def hash_reset_code(code: str) -> str:
+    """Hash a password reset code using SHA-256."""
+    return hashlib.sha256(code.encode("utf-8")).hexdigest()
+
+
+def verify_reset_code(code: str, code_hash: str) -> bool:
+    """Verify a password reset code."""
+    return secrets.compare_digest(
+        hash_reset_code(code),
+        code_hash,
     )
