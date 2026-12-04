@@ -9,6 +9,10 @@ from app.schemas.crisis_map import (
     Severity,
 )
 from app.services.crisis_map_service import CrisisMapService
+from app.storage.database.session import get_db
+from app.storage.repositories.sql_crisis_map_repository import (
+    SQLCrisisMapRepository,
+)
 
 router = APIRouter(
     prefix="/crisis-map",
@@ -16,15 +20,9 @@ router = APIRouter(
 )
 
 
-def get_crisis_map_service() -> CrisisMapService:
-    """
-    Dependency placeholder.
-
-    The SQL Server repository will be connected here later.
-    """
-    raise NotImplementedError(
-        "Crisis map repository is not connected yet."
-    )
+def get_crisis_map_service(db=Depends(get_db)) -> CrisisMapService:
+    repository = SQLCrisisMapRepository(db)
+    return CrisisMapService(repository)
 
 
 @router.get(
