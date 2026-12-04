@@ -12,6 +12,13 @@ class Settings(BaseSettings):
     VOLUNTEER_ROLE: str = "volunteer"
     CRISIS_MANAGER_ROLE: str = "crisis_manager"
 
+    # Database settings
+    DB_DRIVER: str = "ODBC Driver 17 for SQL Server"
+    DB_SERVER: str = "LAPTOP-GUQCMLL2"
+    DB_NAME: str = "HelalAhmarDB"
+    DB_TRUSTED_CONNECTION: bool = True
+    DB_TRUST_SERVER_CERTIFICATE: bool = True
+
     # JWT settings
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"
