@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta, timezone
 
 from app.core.config import settings
+from app.core.email import send_password_reset_email
 from app.core.exceptions import (
     BadRequestException,
     UnauthorizedException,
@@ -12,22 +13,29 @@ from app.core.security import (
     create_access_token,
     generate_reset_code,
     hash_reset_code,
-    verify_reset_code,
 )
 from app.schemas.auth import RegisterRequest, LoginRequest
 from app.storage.repositories.auth_repository import AuthRepository
 
 
 class AuthService:
+
     def __init__(self, repository: AuthRepository):
         self.repository = repository
 
+    @staticmethod
+    def _utc_now():
+        return datetime.now(timezone.utc)
 
     def register(self, data: RegisterRequest):
-        existing_user = self.repository.get_user_by_email(data.email)
+        email = str(data.email).strip().lower()
+
+        existing_user = self.repository.get_user_by_email(email)
 
         if existing_user:
-            raise BadRequestException("Email is already registered")
+            raise BadRequestException(
+                "Email is already registered"
+            )
 
         hashed_password = hash_password(data.password)
 
@@ -37,18 +45,27 @@ class AuthService:
             invitation_code=data.invite_code,
         )
 
-
     def login(self, data: LoginRequest):
-        user = self.repository.get_user_by_email(data.email)
+        email = str(data.email).strip().lower()
+        user = self.repository.get_user_by_email(email)
 
         if not user:
-            raise UnauthorizedException("Invalid email or password")
+            raise UnauthorizedException(
+                "Invalid email or password"
+            )
 
-        if not verify_password(data.password, user.hashed_password):
-            raise UnauthorizedException("Invalid email or password")
+        if not verify_password(
+            data.password,
+            user.hashed_password,
+        ):
+            raise UnauthorizedException(
+                "Invalid email or password"
+            )
 
         if not user.is_active:
-            raise UnauthorizedException("User account is inactive")
+            raise UnauthorizedException(
+                "User account is inactive"
+            )
 
         token = create_access_token(
             user_id=user.id,
@@ -63,15 +80,21 @@ class AuthService:
 
     def request_password_reset(self, email: str):
         generic_message = {
-            "message": "If the account exists, a reset code will be sent."
+            "message": (
+                "If the account exists, "
+                "a reset code will be sent."
+            )
         }
 
-        user = self.repository.get_user_by_email(email)
+        normalized_email = str(email).strip().lower()
+        user = self.repository.get_user_by_email(
+            normalized_email
+        )
 
-        if not user:
+        if not user or not user.is_active:
             return generic_message
 
-        now = datetime.now(timezone.utc)
+        now = self._utc_now()
 
         existing_code = self.repository.get_password_reset_code(
             user.id
@@ -81,7 +104,9 @@ class AuthService:
             created_at = existing_code.created_at
 
             if created_at.tzinfo is None:
-                created_at = created_at.replace(tzinfo=timezone.utc)
+                created_at = created_at.replace(
+                    tzinfo=timezone.utc
+                )
 
             cooldown = timedelta(
                 seconds=settings.PASSWORD_RESET_RESEND_COOLDOWN_SECONDS
@@ -97,25 +122,40 @@ class AuthService:
             minutes=settings.PASSWORD_RESET_CODE_EXPIRE_MINUTES
         )
 
+        db_now = now.replace(tzinfo=None)
+        db_expires_at = expires_at.replace(tzinfo=None)
+
         if existing_code:
             self.repository.update_password_reset_code(
                 user_id=user.id,
                 code_hash=code_hash,
-                expires_at=expires_at.replace(tzinfo=None),
-                created_at=now.replace(tzinfo=None),
+                expires_at=db_expires_at,
+                created_at=db_now,
             )
         else:
             self.repository.create_password_reset_code(
                 user_id=user.id,
                 code_hash=code_hash,
-                expires_at=expires_at.replace(tzinfo=None),
-                created_at=now.replace(tzinfo=None),
+                expires_at=db_expires_at,
+                created_at=db_now,
             )
 
-        self.repository.reset_password_reset_attempts(user.id)
+        try:
+            send_password_reset_email(
+                to_email=normalized_email,
+                code=code,
+                expires_in_minutes=(
+                    settings.PASSWORD_RESET_CODE_EXPIRE_MINUTES
+                ),
+            )
 
-        # Email delivery must be implemented separately.
-        # Never return the reset code in the API response.
+        except Exception:
+            self.repository.delete_password_reset_code(
+                user.id
+            )
+            raise RuntimeError(
+                "Password reset email could not be sent."
+            )
 
         return generic_message
 
@@ -124,42 +164,27 @@ class AuthService:
         email: str,
         code: str,
     ):
-        user = self.repository.get_user_by_email(email)
-
-        if not user:
-            raise BadRequestException("Invalid or expired reset code")
-
-        reset_data = self.repository.get_password_reset_code(
-            user.id
+        normalized_email = str(email).strip().lower()
+        user = self.repository.get_user_by_email(
+            normalized_email
         )
 
-        if not reset_data:
-            raise BadRequestException("Invalid or expired reset code")
+        if not user or not user.is_active:
+            raise BadRequestException(
+                "Invalid or expired reset code"
+            )
 
-        now = datetime.now(timezone.utc)
-        expires_at = reset_data.expires_at
+        is_valid = self.repository.verify_password_reset_code(
+            user_id=user.id,
+            code_hash=hash_reset_code(code),
+            now=self._utc_now().replace(tzinfo=None),
+            max_attempts=settings.PASSWORD_RESET_MAX_ATTEMPTS,
+        )
 
-        if expires_at.tzinfo is None:
-            expires_at = expires_at.replace(tzinfo=timezone.utc)
-
-        if expires_at <= now:
-            self.repository.delete_password_reset_code(user.id)
-            raise BadRequestException("Invalid or expired reset code")
-
-        if reset_data.attempts >= settings.PASSWORD_RESET_MAX_ATTEMPTS:
-            self.repository.delete_password_reset_code(user.id)
-            raise BadRequestException("Invalid or expired reset code")
-
-        if not verify_reset_code(code, reset_data.code_hash):
-            self.repository.increment_password_reset_attempts(user.id)
-
-            if (
-                reset_data.attempts + 1
-                >= settings.PASSWORD_RESET_MAX_ATTEMPTS
-            ):
-                self.repository.delete_password_reset_code(user.id)
-
-            raise BadRequestException("Invalid or expired reset code")
+        if not is_valid:
+            raise BadRequestException(
+                "Invalid or expired reset code"
+            )
 
         return {
             "message": "Reset code is valid"
@@ -171,15 +196,24 @@ class AuthService:
         code: str,
         password: str,
     ):
-        self.verify_password_reset_code(email, code)
+        normalized_email = str(email).strip().lower()
+        user = self.repository.get_user_by_email(
+            normalized_email
+        )
 
-        user = self.repository.get_user_by_email(email)
+        if not user or not user.is_active:
+            raise BadRequestException(
+                "Invalid or expired reset code"
+            )
 
         hashed_password = hash_password(password)
 
         self.repository.complete_password_reset(
             user_id=user.id,
+            code_hash=hash_reset_code(code),
             hashed_password=hashed_password,
+            now=self._utc_now().replace(tzinfo=None),
+            max_attempts=settings.PASSWORD_RESET_MAX_ATTEMPTS,
         )
 
         return {

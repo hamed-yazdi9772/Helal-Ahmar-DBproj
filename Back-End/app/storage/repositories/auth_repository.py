@@ -1,5 +1,4 @@
 
-
 from abc import ABC, abstractmethod
 from datetime import datetime
 
@@ -47,7 +46,10 @@ class AuthRepository(ABC):
         pass
 
     @abstractmethod
-    def delete_password_reset_code(self, user_id: int):
+    def delete_password_reset_code(
+        self,
+        user_id: int,
+    ):
         pass
 
     @abstractmethod
@@ -61,17 +63,36 @@ class AuthRepository(ABC):
         pass
 
     @abstractmethod
-    def increment_password_reset_attempts(self, user_id: int):
+    def increment_password_reset_attempts(
+        self,
+        user_id: int,
+    ):
         pass
 
     @abstractmethod
-    def reset_password_reset_attempts(self, user_id: int):
+    def reset_password_reset_attempts(
+        self,
+        user_id: int,
+    ):
         pass
-    
+
+    @abstractmethod
+    def verify_password_reset_code(
+        self,
+        user_id: int,
+        code_hash: str,
+        now: datetime,
+        max_attempts: int,
+    ) -> bool:
+        pass
+
     @abstractmethod
     def complete_password_reset(
         self,
         user_id: int,
+        code_hash: str,
         hashed_password: str,
+        now: datetime,
+        max_attempts: int,
     ):
         pass

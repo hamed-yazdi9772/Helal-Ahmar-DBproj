@@ -1,10 +1,10 @@
 
 from datetime import datetime, timedelta, timezone
-
 import hashlib
+import hmac
 import secrets
-import jwt
 
+import jwt
 from pwdlib import PasswordHash
 
 from app.core.config import settings
@@ -14,23 +14,14 @@ password_hash = PasswordHash.recommended()
 
 
 def hash_password(password: str) -> str:
-    """Hash a plain-text password."""
     return password_hash.hash(password)
 
 
-def verify_password(
-    plain_password: str,
-    hashed_password: str,
-) -> bool:
-    """Check a password against its hash."""
-    return password_hash.verify(
-        plain_password,
-        hashed_password,
-    )
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    return password_hash.verify(plain_password, hashed_password)
 
 
 def create_access_token(user_id: int, role: str) -> str:
-    """Create a JWT access token."""
     now = datetime.now(timezone.utc)
 
     payload = {
@@ -50,7 +41,6 @@ def create_access_token(user_id: int, role: str) -> str:
 
 
 def decode_access_token(token: str) -> dict:
-    """Decode and validate a JWT access token."""
     return jwt.decode(
         token,
         settings.JWT_SECRET_KEY,
@@ -59,17 +49,18 @@ def decode_access_token(token: str) -> dict:
 
 
 def generate_reset_code() -> str:
-    """Generate a secure six-digit password reset code."""
     return f"{secrets.randbelow(1_000_000):06d}"
 
 
 def hash_reset_code(code: str) -> str:
-    """Hash a password reset code using SHA-256."""
-    return hashlib.sha256(code.encode("utf-8")).hexdigest()
+    return hmac.new(
+        settings.JWT_SECRET_KEY.encode("utf-8"),
+        f"password-reset:{code}".encode("ascii"),
+        hashlib.sha256,
+    ).hexdigest()
 
 
 def verify_reset_code(code: str, code_hash: str) -> bool:
-    """Verify a password reset code."""
     return secrets.compare_digest(
         hash_reset_code(code),
         code_hash,
@@ -77,7 +68,6 @@ def verify_reset_code(code: str, code_hash: str) -> bool:
 
 
 def hash_invitation_code(code: str) -> str:
-    """Normalize and hash an invitation code."""
     normalized_code = code.strip().upper()
 
     return hashlib.sha256(
@@ -86,8 +76,12 @@ def hash_invitation_code(code: str) -> str:
 
 
 def verify_invitation_code(code: str, code_hash: str) -> bool:
-    """Verify an invitation code against its stored hash."""
+    try:
+        candidate_hash = hash_invitation_code(code)
+    except UnicodeEncodeError:
+        return False
+
     return secrets.compare_digest(
-        hash_invitation_code(code),
+        candidate_hash,
         code_hash.upper(),
     )

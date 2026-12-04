@@ -1,6 +1,8 @@
 
+
 from datetime import datetime, timezone
 from types import SimpleNamespace
+import hmac
 
 import pyodbc
 
@@ -15,6 +17,10 @@ class SQLAuthRepository(AuthRepository):
 
     def __init__(self, connection):
         self.connection = connection
+
+    @staticmethod
+    def _utc_now():
+        return datetime.now(timezone.utc).replace(tzinfo=None)
 
     def get_user_by_email(self, email: str):
         cursor = self.connection.cursor()
@@ -34,7 +40,7 @@ class SQLAuthRepository(AuthRepository):
             INNER JOIN Role r ON p.RoleID = r.RoleID
             WHERE p.Email = ?
             """,
-            email,
+            str(email).strip().lower(),
         ).fetchone()
 
         if not row:
@@ -64,7 +70,9 @@ class SQLAuthRepository(AuthRepository):
                 try:
                     code_hash = hash_invitation_code(invitation_code)
                 except UnicodeEncodeError:
-                    raise BadRequestException("Invalid invitation code")
+                    raise BadRequestException(
+                        "Invalid invitation code"
+                    )
 
                 invitation = cursor.execute(
                     """
@@ -81,12 +89,14 @@ class SQLAuthRepository(AuthRepository):
                       )
                     """,
                     code_hash,
-                    datetime.now(timezone.utc).replace(tzinfo=None),
+                    self._utc_now(),
                     settings.CRISIS_MANAGER_ROLE,
                 ).fetchone()
 
                 if not invitation:
-                    raise BadRequestException("Invalid or expired invitation code")
+                    raise BadRequestException(
+                        "Invalid or expired invitation code"
+                    )
 
                 role_id = invitation.RoleID
 
@@ -101,11 +111,13 @@ class SQLAuthRepository(AuthRepository):
                 ).fetchone()
 
                 if not role:
-                    raise RuntimeError("Volunteer role is missing from database")
+                    raise RuntimeError(
+                        "Volunteer role is missing from database"
+                    )
 
                 role_id = role.RoleID
 
-            created_at = datetime.now(timezone.utc).replace(tzinfo=None)
+            created_at = self._utc_now()
 
             cursor.execute(
                 """
@@ -121,7 +133,7 @@ class SQLAuthRepository(AuthRepository):
                 VALUES (?, ?, ?, ?, ?, 1, ?)
                 """,
                 user_data.name,
-                str(user_data.email).lower(),
+                str(user_data.email).strip().lower(),
                 user_data.phone,
                 hashed_password,
                 role_id,
@@ -145,7 +157,9 @@ class SQLAuthRepository(AuthRepository):
                 )
 
                 if cursor.rowcount != 1:
-                    raise BadRequestException("Invitation code has already been used")
+                    raise BadRequestException(
+                        "Invitation code has already been used"
+                    )
 
             self.connection.commit()
 
@@ -161,8 +175,13 @@ class SQLAuthRepository(AuthRepository):
             self.connection.rollback()
             raise
 
-    def update_password(self, user_id: int, hashed_password: str):
+    def update_password(
+        self,
+        user_id: int,
+        hashed_password: str,
+    ):
         cursor = self.connection.cursor()
+
         cursor.execute(
             """
             UPDATE Person
@@ -172,6 +191,11 @@ class SQLAuthRepository(AuthRepository):
             hashed_password,
             user_id,
         )
+
+        if cursor.rowcount != 1:
+            self.connection.rollback()
+            raise BadRequestException("User not found")
+
         self.connection.commit()
 
     def create_password_reset_code(
@@ -182,25 +206,37 @@ class SQLAuthRepository(AuthRepository):
         created_at: datetime,
     ):
         cursor = self.connection.cursor()
-        cursor.execute(
-            """
-            INSERT INTO PasswordResetCode (
-                PersonID, CodeHash, CreatedAt, ExpiresAt, Attempts
+
+        try:
+            cursor.execute(
+                """
+                INSERT INTO PasswordResetCode (
+                    PersonID,
+                    CodeHash,
+                    CreatedAt,
+                    ExpiresAt,
+                    Attempts
+                )
+                VALUES (?, ?, ?, ?, 0)
+                """,
+                user_id,
+                code_hash,
+                created_at,
+                expires_at,
             )
-            VALUES (?, ?, ?, ?, 0)
-            """,
-            user_id,
-            code_hash,
-            created_at,
-            expires_at,
-        )
-        self.connection.commit()
+
+            self.connection.commit()
+
+        except Exception:
+            self.connection.rollback()
+            raise
 
     def get_password_reset_code(
         self,
         user_id: int,
     ) -> PasswordResetRecord | None:
         cursor = self.connection.cursor()
+
         row = cursor.execute(
             """
             SELECT CodeHash, ExpiresAt, CreatedAt, Attempts
@@ -222,10 +258,15 @@ class SQLAuthRepository(AuthRepository):
 
     def delete_password_reset_code(self, user_id: int):
         cursor = self.connection.cursor()
+
         cursor.execute(
-            "DELETE FROM PasswordResetCode WHERE PersonID = ?",
+            """
+            DELETE FROM PasswordResetCode
+            WHERE PersonID = ?
+            """,
             user_id,
         )
+
         self.connection.commit()
 
     def update_password_reset_code(
@@ -236,10 +277,14 @@ class SQLAuthRepository(AuthRepository):
         created_at: datetime,
     ):
         cursor = self.connection.cursor()
+
         cursor.execute(
             """
             UPDATE PasswordResetCode
-            SET CodeHash = ?, ExpiresAt = ?, CreatedAt = ?, Attempts = 0
+            SET CodeHash = ?,
+                ExpiresAt = ?,
+                CreatedAt = ?,
+                Attempts = 0
             WHERE PersonID = ?
             """,
             code_hash,
@@ -247,10 +292,12 @@ class SQLAuthRepository(AuthRepository):
             created_at,
             user_id,
         )
+
         self.connection.commit()
 
     def increment_password_reset_attempts(self, user_id: int):
         cursor = self.connection.cursor()
+
         cursor.execute(
             """
             UPDATE PasswordResetCode
@@ -259,10 +306,12 @@ class SQLAuthRepository(AuthRepository):
             """,
             user_id,
         )
+
         self.connection.commit()
 
     def reset_password_reset_attempts(self, user_id: int):
         cursor = self.connection.cursor()
+
         cursor.execute(
             """
             UPDATE PasswordResetCode
@@ -271,16 +320,115 @@ class SQLAuthRepository(AuthRepository):
             """,
             user_id,
         )
+
         self.connection.commit()
+
+    def _check_reset_code_locked(
+        self,
+        cursor,
+        user_id: int,
+        code_hash: str,
+        now: datetime,
+        max_attempts: int,
+    ) -> bool:
+        row = cursor.execute(
+            """
+            SELECT CodeHash, ExpiresAt, Attempts
+            FROM PasswordResetCode WITH (UPDLOCK, HOLDLOCK)
+            WHERE PersonID = ?
+            """,
+            user_id,
+        ).fetchone()
+
+        if not row:
+            return False
+
+        if row.ExpiresAt <= now or row.Attempts >= max_attempts:
+            cursor.execute(
+                """
+                DELETE FROM PasswordResetCode
+                WHERE PersonID = ?
+                """,
+                user_id,
+            )
+            return False
+
+        if not hmac.compare_digest(
+            str(row.CodeHash),
+            str(code_hash),
+        ):
+            cursor.execute(
+                """
+                UPDATE PasswordResetCode
+                SET Attempts = Attempts + 1
+                WHERE PersonID = ?
+                """,
+                user_id,
+            )
+
+            if row.Attempts + 1 >= max_attempts:
+                cursor.execute(
+                    """
+                    DELETE FROM PasswordResetCode
+                    WHERE PersonID = ?
+                    """,
+                    user_id,
+                )
+
+            return False
+
+        return True
+
+    def verify_password_reset_code(
+        self,
+        user_id: int,
+        code_hash: str,
+        now: datetime,
+        max_attempts: int,
+    ) -> bool:
+        cursor = self.connection.cursor()
+
+        try:
+            is_valid = self._check_reset_code_locked(
+                cursor,
+                user_id,
+                code_hash,
+                now,
+                max_attempts,
+            )
+
+            self.connection.commit()
+            return is_valid
+
+        except Exception:
+            self.connection.rollback()
+            raise
 
     def complete_password_reset(
         self,
         user_id: int,
+        code_hash: str,
         hashed_password: str,
+        now: datetime,
+        max_attempts: int,
     ):
         cursor = self.connection.cursor()
 
         try:
+            is_valid = self._check_reset_code_locked(
+                cursor,
+                user_id,
+                code_hash,
+                now,
+                max_attempts,
+            )
+
+            if not is_valid:
+                self.connection.commit()
+                raise BadRequestException(
+                    "Invalid or expired password reset code"
+                )
+
             cursor.execute(
                 """
                 UPDATE Person
@@ -303,6 +451,9 @@ class SQLAuthRepository(AuthRepository):
             )
 
             self.connection.commit()
+
+        except BadRequestException:
+            raise
 
         except Exception:
             self.connection.rollback()
