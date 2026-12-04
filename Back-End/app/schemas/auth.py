@@ -1,5 +1,6 @@
 
 from datetime import datetime
+
 from pydantic import BaseModel, EmailStr, Field, ConfigDict
 
 from app.schemas.users import UserResponse
@@ -10,7 +11,10 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     phone: str = Field(pattern=r"^09\d{9}$")
     password: str = Field(min_length=8, max_length=128)
-    invite_code: str | None = Field(default=None, max_length=32)
+    invite_code: str | None = Field(
+        default=None,
+        pattern=r"^[A-Za-z0-9-]{1,32}$",
+    )
 
     model_config = ConfigDict(extra="forbid")
 
@@ -51,7 +55,6 @@ class TokenResponse(BaseModel):
 
 class MessageResponse(BaseModel):
     message: str
-
 
 
 class PasswordResetRecord(BaseModel):

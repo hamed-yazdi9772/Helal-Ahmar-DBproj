@@ -16,7 +16,7 @@ class AuthRepository(ABC):
         self,
         user_data: RegisterRequest,
         hashed_password: str,
-        role: str,
+        invitation_code: str | None,
     ):
         pass
 
@@ -27,15 +27,6 @@ class AuthRepository(ABC):
         hashed_password: str,
     ):
         pass
-
-    @abstractmethod
-    def get_role_by_invitation_code(
-        self,
-        invitation_code: str,
-    ) -> str | None:
-        pass
-
-    # Password reset methods
 
     @abstractmethod
     def create_password_reset_code(
@@ -82,5 +73,26 @@ class AuthRepository(ABC):
     def reset_password_reset_attempts(
         self,
         user_id: int,
+    ):
+        pass
+
+    @abstractmethod
+    def verify_password_reset_code(
+        self,
+        user_id: int,
+        code_hash: str,
+        now: datetime,
+        max_attempts: int,
+    ) -> bool:
+        pass
+
+    @abstractmethod
+    def complete_password_reset(
+        self,
+        user_id: int,
+        code_hash: str,
+        hashed_password: str,
+        now: datetime,
+        max_attempts: int,
     ):
         pass
