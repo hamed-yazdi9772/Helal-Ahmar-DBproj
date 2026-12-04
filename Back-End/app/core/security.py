@@ -74,3 +74,20 @@ def verify_reset_code(code: str, code_hash: str) -> bool:
         hash_reset_code(code),
         code_hash,
     )
+
+
+def hash_invitation_code(code: str) -> str:
+    """Normalize and hash an invitation code."""
+    normalized_code = code.strip().upper()
+
+    return hashlib.sha256(
+        normalized_code.encode("ascii")
+    ).hexdigest().upper()
+
+
+def verify_invitation_code(code: str, code_hash: str) -> bool:
+    """Verify an invitation code against its stored hash."""
+    return secrets.compare_digest(
+        hash_invitation_code(code),
+        code_hash.upper(),
+    )

@@ -1,4 +1,5 @@
 
+
 from fastapi import APIRouter, Depends, status
 
 from app.schemas.auth import (
@@ -11,6 +12,8 @@ from app.schemas.auth import (
     MessageResponse,
 )
 from app.services.auth_service import AuthService
+from app.storage.database.session import get_db
+from app.storage.repositories.sql_auth_repository import SQLAuthRepository
 
 router = APIRouter(
     prefix="/auth",
@@ -18,15 +21,9 @@ router = APIRouter(
 )
 
 
-def get_auth_service() -> AuthService:
-    """
-    Dependency placeholder.
-
-    The SQL Server repository will be connected here later.
-    """
-    raise NotImplementedError(
-        "Authentication repository is not connected yet."
-    )
+def get_auth_service(db=Depends(get_db)) -> AuthService:
+    repository = SQLAuthRepository(db)
+    return AuthService(repository)
 
 
 @router.post(

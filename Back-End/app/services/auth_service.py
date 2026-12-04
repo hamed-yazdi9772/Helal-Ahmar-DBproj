@@ -22,33 +22,21 @@ class AuthService:
     def __init__(self, repository: AuthRepository):
         self.repository = repository
 
+
     def register(self, data: RegisterRequest):
         existing_user = self.repository.get_user_by_email(data.email)
 
         if existing_user:
             raise BadRequestException("Email is already registered")
 
-        role = settings.VOLUNTEER_ROLE
-
-        if data.invite_code:
-            invitation_role = (
-                self.repository.get_role_by_invitation_code(
-                    data.invite_code
-                )
-            )
-
-            if invitation_role != settings.CRISIS_MANAGER_ROLE:
-                raise BadRequestException("Invalid invitation code")
-
-            role = settings.CRISIS_MANAGER_ROLE
-
         hashed_password = hash_password(data.password)
 
         return self.repository.create_user(
             user_data=data,
             hashed_password=hashed_password,
-            role=role,
+            invitation_code=data.invite_code,
         )
+
 
     def login(self, data: LoginRequest):
         user = self.repository.get_user_by_email(data.email)
@@ -113,15 +101,15 @@ class AuthService:
             self.repository.update_password_reset_code(
                 user_id=user.id,
                 code_hash=code_hash,
-                expires_at=expires_at,
-                created_at=now,
+                expires_at=expires_at.replace(tzinfo=None),
+                created_at=now.replace(tzinfo=None),
             )
         else:
             self.repository.create_password_reset_code(
                 user_id=user.id,
                 code_hash=code_hash,
-                expires_at=expires_at,
-                created_at=now,
+                expires_at=expires_at.replace(tzinfo=None),
+                created_at=now.replace(tzinfo=None),
             )
 
         self.repository.reset_password_reset_attempts(user.id)
@@ -189,12 +177,10 @@ class AuthService:
 
         hashed_password = hash_password(password)
 
-        self.repository.update_password(
+        self.repository.complete_password_reset(
             user_id=user.id,
             hashed_password=hashed_password,
         )
-
-        self.repository.delete_password_reset_code(user.id)
 
         return {
             "message": "Password changed successfully"
