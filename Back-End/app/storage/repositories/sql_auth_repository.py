@@ -453,6 +453,7 @@ class SQLAuthRepository(AuthRepository):
             self.connection.commit()
 
         except BadRequestException:
+            self.connection.rollback()
             raise
 
         except Exception:
