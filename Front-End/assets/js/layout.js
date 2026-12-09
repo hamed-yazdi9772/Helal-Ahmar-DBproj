@@ -107,10 +107,36 @@
     });
   }
 
+  /* ---------- اطلاعات کاربر واردشده ---------- */
+  function initHeaderUser() {
+    var nameElement = $("#headerUserName");
+    var roleElement = $("#headerUserRole");
+
+    if (!nameElement || !roleElement) return;
+
+    try {
+      var user = JSON.parse(sessionStorage.getItem("authUser") || "null");
+
+      if (!user) return;
+
+      nameElement.textContent = user.name || "کاربر";
+
+      var roles = {
+        crisis_manager: "مدیر بحران",
+        volunteer: "داوطلب"
+      };
+
+      roleElement.textContent = "(" + (roles[user.role] || "کاربر") + ")";
+    } catch (error) {
+      console.error("خطا در دریافت اطلاعات کاربر:", error);
+    }
+  }
+
   function init() {
     initTheme();
     initSidebar();
     refreshIcons();
+    initHeaderUser();
   }
 
   window.CrisisUI = { refreshIcons: refreshIcons, applyTheme: applyTheme };
