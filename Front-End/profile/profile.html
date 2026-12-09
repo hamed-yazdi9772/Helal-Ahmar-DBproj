@@ -1,112 +1,216 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
+
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#E31E24">
-<script>
-(function () {
-  try {
-    var savedTheme = localStorage.getItem("crisis-management-theme");
-    document.documentElement.dataset.theme = savedTheme === "dark" ? "dark" : "light";
-  } catch (error) {
-    document.documentElement.dataset.theme = "light";
-  }
-})();
-</script>
-<title>پروفایل من | سامانه مدیریت بحران</title>
-<link rel="stylesheet" href="../root.css">
-<link rel="stylesheet" href="profile.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#E31E24">
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem("crisis-management-theme");
+        document.documentElement.dataset.theme = savedTheme === "dark" ? "dark" : "light";
+      } catch (error) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+  <title>پروفایل من | سامانه مدیریت بحران</title>
+  <link rel="stylesheet" href="../root.css">
+  <link rel="stylesheet" href="profile.css">
 </head>
+
 <body>
-<a class="skip-link" href="#mainContent">رفتن به محتوای اصلی</a>
-<div class="app-shell">
+  <a class="skip-link" href="#mainContent">رفتن به محتوای اصلی</a>
+  <div class="app-shell">
 
-  <aside class="sidebar" id="sidebar" aria-label="منوی اصلی">
-   <button class="sidebar-close icon-button" id="sidebarClose" type="button" aria-label="بستن منو"><i data-lucide="x"></i></button>
+    <aside class="sidebar" id="sidebar" aria-label="منوی اصلی">
+      <button class="sidebar-close icon-button" id="sidebarClose" type="button" aria-label="بستن منو"><i
+          data-lucide="x"></i></button>
 
-   <div class="brand">
-    <div class="brand-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="نشان هلال قرمز"><circle cx="24" cy="24" r="19" fill="#E31E24"/><circle cx="32" cy="17" r="17" fill="#FFFFFF"/></svg></div>
-    <div class="brand-text"><h2>سامانه مدیریت بحران</h2><span>با همکاری جمعیت هلال احمر</span></div>
-   </div>
+      <div class="brand">
+        <div class="brand-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" role="img"
+            aria-label="نشان هلال قرمز">
+            <circle cx="24" cy="24" r="19" fill="#E31E24" />
+            <circle cx="32" cy="17" r="17" fill="#FFFFFF" />
+          </svg></div>
+        <div class="brand-text">
+          <h2>سامانه مدیریت بحران</h2><span>با همکاری جمعیت هلال احمر</span>
+        </div>
+      </div>
 
-   <div class="sidebar-section">
-    <span class="sidebar-label">منوی اصلی</span>
-    <nav class="sidebar-nav" aria-label="منوی اصلی">
-     <a href="profile.html" class="nav-item active" aria-current="page"><i data-lucide="user-round"></i><span>پروفایل من</span></a>
-     <a href="../map/map.html" class="nav-item"><i data-lucide="map"></i><span>نقشه بحران</span></a>
-     <a href="#" class="nav-item"><i data-lucide="layout-dashboard"></i><span>داشبورد</span></a>
-     <a href="../managerNeeds/needs.html" class="nav-item"><i data-lucide="clipboard-list"></i><span>نیازها</span></a>
-     <a href="#" class="nav-item"><i data-lucide="users"></i><span>تیم‌ها</span></a>
-    </nav>
-   </div>
+      <nav class="sidebar-nav" aria-label="منوی اصلی">
+        <a href="profile.html" class="nav-item active" aria-current="page">
+          <i data-lucide="user-round"></i>
+          <span>پروفایل من</span>
+        </a>
 
-   <div class="sidebar-footer">
-    <div class="sidebar-status"><span class="status-dot"></span><span>سامانه فعال است</span></div>
-    <div class="sidebar-user">
-     <div class="user-avatar"><i data-lucide="user-round"></i></div>
-     <div class="user-info"><strong id="sidebarUserName">مریم احمدی</strong><span id="sidebarUserRole">داوطلب</span></div>
-     <i data-lucide="ellipsis-vertical"></i>
+        <a href="../map/map.html" class="nav-item">
+          <i data-lucide="map"></i>
+          <span>نقشه بحران</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-status"><span class="status-dot"></span><span>سامانه فعال است</span></div>
+        <div class="sidebar-user">
+          <div class="user-avatar"><i data-lucide="user-round"></i></div>
+          <div class="user-info"><strong id="sidebarUserName">مریم احمدی</strong><span
+              id="sidebarUserRole">داوطلب</span></div>
+          <i data-lucide="ellipsis-vertical"></i>
+        </div>
+      </div>
+    </aside>
+
+    <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="بستن منو"></button>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-right">
+          <button class="icon-button" id="sidebarToggle" type="button" aria-label="باز و بسته کردن منو"
+            aria-controls="sidebar" aria-expanded="false"><i data-lucide="panel-right"></i></button>
+          <div class="page-heading">
+            <h1>پروفایل من</h1>
+            <p>خانه <span class="sep" aria-hidden="true"><i data-lucide="chevron-left"></i></span> <b>پروفایل من</b></p>
+          </div>
+        </div>
+        <div class="topbar-left">
+          <div class="system-status"><span class="status-dot"></span><span>وضعیت سامانه: آنلاین</span></div>
+          <button class="icon-button" type="button" aria-label="اعلان‌ها"><i data-lucide="bell"></i><span
+              class="notification-dot"></span></button>
+          <button class="icon-button" id="themeToggle" type="button" aria-label="فعال‌سازی حالت تیره" title="حالت تیره"
+            aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true"><i
+                data-lucide="moon"></i></span></button>
+          <a class="header-profile" href="profile.html" aria-label="پروفایل من">
+            <div class="user-avatar"><i data-lucide="user-round"></i></div><span id="headerUserName">مریم احمدی</span>
+          </a>
+        </div>
+      </header>
+      <main class="main-content" id="mainContent">
+        <section class="page-header">
+          <div>
+            <h2 class="page-title">پروفایل من</h2>
+            <p class="page-description" id="pageDescription">اطلاعات شخصی و مهارت‌های داوطلبی خود را مشاهده و ویرایش
+              کنید.</p>
+          </div><span class="badge" id="roleBadge">حساب داوطلب</span>
+        </section>
+        <section class="profile-layout">
+          <aside class="card profile-identity">
+            <div class="profile-avatar" id="profileInitial">م</div>
+            <h2 id="profileDisplayName">مریم احمدی</h2>
+            <p class="profile-email" id="profileDisplayEmail">maryam@example.com</p><span class="role-label"
+              id="profileRole">نقش: داوطلب</span>
+            <div class="identity-divider"></div>
+            <div class="identity-row"><span>کد شخص</span><b>۱۰۰۲۴</b></div>
+            <div class="identity-row"><span>نام کاربری</span><b id="profileDisplayUsername" dir="ltr">maryam_ahmadi</b>
+            </div>
+            <div class="identity-row"><span>شهر</span><b id="profileDisplayCity">تهران</b></div>
+            <div class="identity-row"><span>تاریخ عضویت در سامانه</span><b>۱۴۰۴/۰۲/۱۵</b></div>
+            <p class="identity-note">اطلاعات نمایشی هستند و پس از اتصال به حساب کاربری واقعی جایگزین می‌شوند. تاریخ
+              عضویت سامانه باید از منبع ثبت‌نام دریافت شود.</p>
+          </aside>
+          <div class="profile-sections">
+            <section class="card section-card" id="personalInfo">
+              <div class="section-heading">
+                <div>
+                  <h2 class="card-title">اطلاعات شخصی</h2>
+                  <p class="small muted">مشخصات شخص و اطلاعات داوطلب مطابق ساختار سامانه</p>
+                </div><span class="section-icon"><i data-lucide="user-round"></i></span>
+              </div>
+              <form id="profileForm" novalidate>
+                <div class="form-grid">
+                  <div class="field"><label for="fullName">نام و نام خانوادگی</label><input id="fullName"
+                      value="مریم احمدی" autocomplete="name" required></div>
+                  <div class="field"><label for="email">ایمیل</label><input id="email" type="email"
+                      value="maryam@example.com" autocomplete="email" required></div>
+                  <div class="field"><label for="phone">شماره تلفن</label><input id="phone" type="tel" inputmode="tel"
+                      value="09120000000" autocomplete="tel" required></div>
+                  <div class="field"><label for="username">نام کاربری</label><input id="username" value="maryam_ahmadi"
+                      dir="ltr" autocomplete="username" required><small class="field-help">۳ تا ۳۰ کاراکتر: حروف
+                      انگلیسی، عدد و _</small></div>
+                  <div class="field"><label for="city">شهر محل فعالیت</label><input id="city" value="تهران" required>
+                  </div>
+                  <div class="field"><label for="birthDate">تاریخ تولد</label><input id="birthDate" inputmode="numeric"
+                      placeholder="مثلاً ۱۳۷۸/۰۵/۱۲" value="۱۳۷۸/۰۵/۱۲"></div>
+                  <div class="field"><label for="age">سن</label><input id="age" type="number" min="1" max="120"
+                      value="۲۷" readonly><small class="field-help">سن در نسخه متصل به سامانه از تاریخ تولد محاسبه
+                      می‌شود.</small></div>
+                </div>
+                <div class="form-actions"><span class="small muted">تغییرات این نسخه فقط در همین پیش‌نمایش اعمال
+                    می‌شوند.</span><button class="btn btn-primary" type="submit">ذخیره تغییرات</button></div>
+              </form>
+            </section>
+            <section class="card section-card" id="accountSettings">
+              <div class="section-heading">
+                <div>
+                  <h2 class="card-title">تنظیمات حساب</h2>
+                  <p class="small muted">رمز عبور و اطلاعات حساب خود را مدیریت کنید.</p>
+                </div><span class="section-icon"><i data-lucide="settings"></i></span>
+              </div>
+              <div class="settings-actions">
+                <button class="btn btn-outline" id="changePasswordBtn" type="button" aria-expanded="false"
+                  aria-controls="passwordForm"><i data-lucide="key-round"></i> تغییر رمز عبور</button>
+                <button class="btn btn-outline" id="editInfoBtn" type="button"><i data-lucide="user-pen"></i> تغییر
+                  اطلاعات شخصی</button>
+              </div>
+              <form id="passwordForm" class="password-form" hidden novalidate>
+                <div class="form-grid">
+                  <div class="field"><label for="currentPassword">رمز عبور فعلی</label><input id="currentPassword"
+                      type="password" autocomplete="current-password" required></div>
+                  <div class="field"><label for="newPassword">رمز عبور جدید</label><input id="newPassword"
+                      type="password" autocomplete="new-password" required><small class="field-help">حداقل ۸
+                      کاراکتر.</small></div>
+                  <div class="field"><label for="confirmPassword">تکرار رمز عبور جدید</label><input id="confirmPassword"
+                      type="password" autocomplete="new-password" required></div>
+                </div>
+                <div class="form-actions"><span class="small muted">تغییر رمز عبور در این نسخه فقط پیش‌نمایش
+                    است.</span><button class="btn btn-primary" type="submit">ثبت رمز جدید</button></div>
+              </form>
+            </section>
+            <section class="card section-card" id="skillsSection" data-roles="volunteer">
+              <div class="section-heading">
+                <div>
+                  <h2 class="card-title">مهارت‌های من</h2>
+                  <p class="small muted">مهارت‌ها و سطح هر مهارت را مدیریت کنید.</p>
+                </div><span class="section-icon"><i data-lucide="sparkles"></i></span>
+              </div>
+              <div id="skillTags" class="skill-tags">
+                <span class="skill-tag" data-skill="کمک‌های اولیه"><span>کمک‌های اولیه</span><b>متوسط</b><button
+                    type="button" aria-label="حذف مهارت کمک‌های اولیه"><i data-lucide="x"></i></button></span>
+                <span class="skill-tag" data-skill="رانندگی"><span>رانندگی</span><b>پیشرفته</b><button type="button"
+                    aria-label="حذف مهارت رانندگی"><i data-lucide="x"></i></button></span>
+                <span class="skill-tag" data-skill="توزیع اقلام"><span>توزیع اقلام</span><b>مبتدی</b><button
+                    type="button" aria-label="حذف مهارت توزیع اقلام"><i data-lucide="x"></i></button></span>
+              </div>
+              <div class="add-skill-row">
+                <div class="field"><label for="skillName">مهارت</label><select id="skillName">
+                    <option value="">انتخاب مهارت</option>
+                    <option>امداد و نجات</option>
+                    <option>کمک‌های اولیه</option>
+                    <option>رانندگی</option>
+                    <option>آشپزی و تهیه غذا</option>
+                    <option>توزیع اقلام</option>
+                    <option>ترجمه</option>
+                    <option>ارتباطات</option>
+                    <option>پشتیبانی و تدارکات</option>
+                  </select></div>
+                <div class="field"><label for="skillLevel">سطح مهارت</label><select id="skillLevel">
+                    <option value="مبتدی">مبتدی</option>
+                    <option value="متوسط" selected>متوسط</option>
+                    <option value="پیشرفته">پیشرفته</option>
+                  </select></div><button class="btn add-skill-btn" id="addSkill" type="button"><i
+                    data-lucide="plus"></i> افزودن مهارت</button>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
     </div>
-   </div>
-  </aside>
-
-  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="بستن منو"></button>
-
-  <div class="main-wrapper">
-   <header class="topbar">
-    <div class="topbar-right">
-     <button class="icon-button" id="sidebarToggle" type="button" aria-label="باز و بسته کردن منو" aria-controls="sidebar" aria-expanded="false"><i data-lucide="panel-right"></i></button>
-     <div class="page-heading"><h1>پروفایل من</h1><p>خانه <span class="sep" aria-hidden="true"><i data-lucide="chevron-left"></i></span> <b>پروفایل من</b></p></div>
-    </div>
-    <div class="topbar-left">
-     <div class="system-status"><span class="status-dot"></span><span>وضعیت سامانه: آنلاین</span></div>
-     <button class="icon-button" type="button" aria-label="اعلان‌ها"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
-     <button class="icon-button" id="themeToggle" type="button" aria-label="فعال‌سازی حالت تیره" title="حالت تیره" aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true"><i data-lucide="moon"></i></span></button>
-     <a class="header-profile" href="profile.html" aria-label="پروفایل من"><div class="user-avatar"><i data-lucide="user-round"></i></div><span id="headerUserName">مریم احمدی</span></a>
-    </div>
-   </header>
-   <main class="main-content" id="mainContent">
- <section class="page-header"><div><h2 class="page-title">پروفایل من</h2><p class="page-description" id="pageDescription">اطلاعات شخصی و مهارت‌های داوطلبی خود را مشاهده و ویرایش کنید.</p></div><span class="badge" id="roleBadge">حساب داوطلب</span></section>
- <section class="profile-layout">
-  <aside class="card profile-identity"><div class="profile-avatar" id="profileInitial">م</div><h2 id="profileDisplayName">مریم احمدی</h2><p class="profile-email" id="profileDisplayEmail">maryam@example.com</p><span class="role-label" id="profileRole">نقش: داوطلب</span><div class="identity-divider"></div><div class="identity-row"><span>کد شخص</span><b>۱۰۰۲۴</b></div><div class="identity-row"><span>نام کاربری</span><b id="profileDisplayUsername" dir="ltr">maryam_ahmadi</b></div><div class="identity-row"><span>شهر</span><b id="profileDisplayCity">تهران</b></div><div class="identity-row"><span>تاریخ عضویت در سامانه</span><b>۱۴۰۴/۰۲/۱۵</b></div><p class="identity-note">اطلاعات نمایشی هستند و پس از اتصال به حساب کاربری واقعی جایگزین می‌شوند. تاریخ عضویت سامانه باید از منبع ثبت‌نام دریافت شود.</p></aside>
-  <div class="profile-sections">
-   <section class="card section-card" id="personalInfo"><div class="section-heading"><div><h2 class="card-title">اطلاعات شخصی</h2><p class="small muted">مشخصات شخص و اطلاعات داوطلب مطابق ساختار سامانه</p></div><span class="section-icon"><i data-lucide="user-round"></i></span></div>
-    <form id="profileForm" novalidate><div class="form-grid">
-     <div class="field"><label for="fullName">نام و نام خانوادگی</label><input id="fullName" value="مریم احمدی" autocomplete="name" required></div>
-     <div class="field"><label for="email">ایمیل</label><input id="email" type="email" value="maryam@example.com" autocomplete="email" required></div>
-     <div class="field"><label for="phone">شماره تلفن</label><input id="phone" type="tel" inputmode="tel" value="09120000000" autocomplete="tel" required></div>
-     <div class="field"><label for="username">نام کاربری</label><input id="username" value="maryam_ahmadi" dir="ltr" autocomplete="username" required><small class="field-help">۳ تا ۳۰ کاراکتر: حروف انگلیسی، عدد و _</small></div>
-     <div class="field"><label for="city">شهر محل فعالیت</label><input id="city" value="تهران" required></div>
-     <div class="field"><label for="birthDate">تاریخ تولد</label><input id="birthDate" inputmode="numeric" placeholder="مثلاً ۱۳۷۸/۰۵/۱۲" value="۱۳۷۸/۰۵/۱۲"></div>
-     <div class="field"><label for="age">سن</label><input id="age" type="number" min="1" max="120" value="۲۷" readonly><small class="field-help">سن در نسخه متصل به سامانه از تاریخ تولد محاسبه می‌شود.</small></div>
-    </div><div class="form-actions"><span class="small muted">تغییرات این نسخه فقط در همین پیش‌نمایش اعمال می‌شوند.</span><button class="btn btn-primary" type="submit">ذخیره تغییرات</button></div></form>
-   </section>
-   <section class="card section-card" id="accountSettings"><div class="section-heading"><div><h2 class="card-title">تنظیمات حساب</h2><p class="small muted">رمز عبور و اطلاعات حساب خود را مدیریت کنید.</p></div><span class="section-icon"><i data-lucide="settings"></i></span></div>
-    <div class="settings-actions">
-     <button class="btn btn-outline" id="changePasswordBtn" type="button" aria-expanded="false" aria-controls="passwordForm"><i data-lucide="key-round"></i> تغییر رمز عبور</button>
-     <button class="btn btn-outline" id="editInfoBtn" type="button"><i data-lucide="user-pen"></i> تغییر اطلاعات شخصی</button>
-    </div>
-    <form id="passwordForm" class="password-form" hidden novalidate><div class="form-grid">
-     <div class="field"><label for="currentPassword">رمز عبور فعلی</label><input id="currentPassword" type="password" autocomplete="current-password" required></div>
-     <div class="field"><label for="newPassword">رمز عبور جدید</label><input id="newPassword" type="password" autocomplete="new-password" required><small class="field-help">حداقل ۸ کاراکتر.</small></div>
-     <div class="field"><label for="confirmPassword">تکرار رمز عبور جدید</label><input id="confirmPassword" type="password" autocomplete="new-password" required></div>
-    </div><div class="form-actions"><span class="small muted">تغییر رمز عبور در این نسخه فقط پیش‌نمایش است.</span><button class="btn btn-primary" type="submit">ثبت رمز جدید</button></div></form>
-   </section>
-   <section class="card section-card" id="skillsSection" data-roles="volunteer"><div class="section-heading"><div><h2 class="card-title">مهارت‌های من</h2><p class="small muted">مهارت‌ها و سطح هر مهارت را مدیریت کنید.</p></div><span class="section-icon"><i data-lucide="sparkles"></i></span></div>
-    <div id="skillTags" class="skill-tags">
-     <span class="skill-tag" data-skill="کمک‌های اولیه"><span>کمک‌های اولیه</span><b>متوسط</b><button type="button" aria-label="حذف مهارت کمک‌های اولیه"><i data-lucide="x"></i></button></span>
-     <span class="skill-tag" data-skill="رانندگی"><span>رانندگی</span><b>پیشرفته</b><button type="button" aria-label="حذف مهارت رانندگی"><i data-lucide="x"></i></button></span>
-     <span class="skill-tag" data-skill="توزیع اقلام"><span>توزیع اقلام</span><b>مبتدی</b><button type="button" aria-label="حذف مهارت توزیع اقلام"><i data-lucide="x"></i></button></span>
-    </div>
-    <div class="add-skill-row"><div class="field"><label for="skillName">مهارت</label><select id="skillName"><option value="">انتخاب مهارت</option><option>امداد و نجات</option><option>کمک‌های اولیه</option><option>رانندگی</option><option>آشپزی و تهیه غذا</option><option>توزیع اقلام</option><option>ترجمه</option><option>ارتباطات</option><option>پشتیبانی و تدارکات</option></select></div><div class="field"><label for="skillLevel">سطح مهارت</label><select id="skillLevel"><option value="مبتدی">مبتدی</option><option value="متوسط" selected>متوسط</option><option value="پیشرفته">پیشرفته</option></select></div><button class="btn add-skill-btn" id="addSkill" type="button"><i data-lucide="plus"></i> افزودن مهارت</button></div>
-   </section>
   </div>
- </section>
-</main>
-</div>
-</div>
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="../assets/js/lucide.min.js"></script>
-<script src="../assets/js/layout.js"></script>
-<script src="profile.js" defer></script>
-</body></html>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="../assets/js/lucide.min.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script src="profile.js" defer></script>
+</body>
+
+</html>
