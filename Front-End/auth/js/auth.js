@@ -232,7 +232,7 @@
       if (result?.ok) {
         signupForm.reset();
         switchAuth("login", { focus: true });
-        showToast("ثبت‌نام نمایشی انجام شد؛ ذخیره حساب پس از اتصال به بک‌اند انجام می‌شود.");
+        showToast(result.message || "ثبت‌نام با موفقیت انجام شد.");
       }
     });
   }
@@ -314,7 +314,7 @@
       setError($("#codeError"), "");
       goToStep(2);
       startResendCountdown();
-      showToast("این یک پیش‌نمایش است؛ ایمیلی واقعاً ارسال نشده است.");
+      showToast(result.message || "کد بازیابی با موفقیت ارسال شد.");
     });
 
     $("#resendCode").addEventListener("click", async () => {
