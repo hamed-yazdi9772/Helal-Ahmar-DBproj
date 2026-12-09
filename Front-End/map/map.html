@@ -9,7 +9,13 @@
 
     <title>نقشه بحران | سامانه مدیریت بحران</title>
 
+    <!-- Leaflet -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- Leaflet Draw -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css">
+
+    <!-- استایل صفحه -->
     <link rel="stylesheet" href="./map.css">
 
     <!-- آیکون‌های Lucide -->
@@ -23,8 +29,7 @@
         <aside class="sidebar" id="sidebar" aria-label="منوی اصلی">
 
             <!-- دکمه بستن سایدبار در موبایل -->
-            <button class="sidebar-close icon-button" id="sidebarClose"
-                type="button" aria-label="بستن منو">
+            <button class="sidebar-close icon-button" id="sidebarClose" type="button" aria-label="بستن منو">
                 <i data-lucide="x"></i>
             </button>
 
@@ -32,14 +37,9 @@
             <div class="brand">
 
                 <div class="brand-icon">
-                    <svg viewBox="0 0 48 48"
-                        xmlns="http://www.w3.org/2000/svg"
-                        role="img"
-                        aria-label="نشان هلال قرمز">
-
-                        <circle cx="24" cy="24" r="19" fill="#E31E24"/>
-                        <circle cx="32" cy="17" r="17" fill="#FFFFFF"/>
-
+                    <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="نشان هلال قرمز">
+                        <circle cx="24" cy="24" r="19" fill="#E31E24" />
+                        <circle cx="32" cy="17" r="17" fill="#FFFFFF" />
                     </svg>
                 </div>
 
@@ -67,7 +67,7 @@
                     </a>
 
                     <a href="../incidents/incidents.html" class="nav-item">
-                        <i data-lucide="sirene"></i>
+                        <i data-lucide="siren"></i>
                         <span>حادثه‌ها</span>
                         <span class="nav-badge">۳</span>
                     </a>
@@ -142,12 +142,8 @@
         </aside>
 
         <!-- پس‌زمینه هنگام باز بودن سایدبار -->
-        <button class="sidebar-backdrop"
-            id="sidebarBackdrop"
-            type="button"
-            aria-label="بستن منو">
+        <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="بستن منو">
         </button>
-
 
         <!-- محتوای اصلی -->
         <main class="main-content">
@@ -157,12 +153,8 @@
 
                 <div class="topbar-right">
 
-                    <button class="icon-button"
-                        id="sidebarToggle"
-                        aria-label="باز و بسته کردن منو">
-
+                    <button class="icon-button" id="sidebarToggle" aria-label="باز و بسته کردن منو">
                         <i data-lucide="panel-right"></i>
-
                     </button>
 
                     <div class="page-heading">
@@ -184,28 +176,23 @@
                         <span class="notification-dot"></span>
                     </button>
 
-                    <button class="icon-button"
-                        id="themeToggle"
-                        aria-label="تغییر پوسته">
-
+                    <button class="icon-button" id="themeToggle" aria-label="تغییر پوسته">
                         <i data-lucide="moon"></i>
-
                     </button>
 
-                    <div class="header-profile">
+                    <a class="header-profile" href="../profile/profile.html" aria-label="پروفایل من">
 
                         <div class="user-avatar">
                             <i data-lucide="user-round"></i>
                         </div>
 
-                        <span>مدیر سیستم</span>
+                        <span id="headerUserName">کاربر</span>
 
-                    </div>
+                    </a>
 
                 </div>
 
             </header>
-
 
             <!-- محتوای صفحه -->
             <section class="page-content">
@@ -228,7 +215,6 @@
 
                 </div>
 
-
                 <!-- کارت‌های آماری -->
                 <section class="stats-grid">
 
@@ -246,7 +232,6 @@
 
                     </article>
 
-
                     <article class="stat-card">
 
                         <div class="stat-icon orange">
@@ -261,7 +246,6 @@
 
                     </article>
 
-
                     <article class="stat-card">
 
                         <div class="stat-icon green">
@@ -275,7 +259,6 @@
                         </div>
 
                     </article>
-
 
                     <article class="stat-card">
 
@@ -292,7 +275,6 @@
                     </article>
 
                 </section>
-
 
                 <!-- نقشه و جزئیات -->
                 <section class="map-layout">
@@ -313,71 +295,53 @@
 
                             <div class="map-actions">
 
-                                <button class="icon-button"
-                                    id="locateBtn"
-                                    title="موقعیت‌یابی">
-
+                                <!-- موقعیت‌یابی -->
+                                <button class="icon-button" id="locateBtn" type="button" title="موقعیت‌یابی">
                                     <i data-lucide="locate-fixed"></i>
-
                                 </button>
 
-                                <button class="icon-button"
-                                    id="fullscreenBtn"
-                                    title="تمام صفحه">
+                                <!-- رسم محدوده جدید -->
+                                <button class="icon-button" id="addRegionBtn" type="button" title="رسم محدوده جدید">
+                                    <i data-lucide="pentagon"></i>
+                                </button>
 
+                                <!-- تمام صفحه -->
+                                <button class="icon-button" id="fullscreenBtn" type="button" title="تمام صفحه">
                                     <i data-lucide="maximize"></i>
-
                                 </button>
 
                             </div>
 
                         </div>
-
 
                         <!-- فیلترهای نقشه -->
                         <div class="map-filters">
 
                             <div class="search-box">
-
                                 <i data-lucide="search"></i>
-
-                                <input
-                                    type="text"
-                                    id="searchInput"
-                                    placeholder="جست‌وجوی منطقه...">
-
+                                <input type="text" id="searchInput" placeholder="جست‌وجوی منطقه...">
                             </div>
 
-
                             <select id="severityFilter">
-
                                 <option value="all">همه شدت‌ها</option>
                                 <option value="critical">بحرانی</option>
                                 <option value="high">زیاد</option>
                                 <option value="medium">متوسط</option>
                                 <option value="low">کم</option>
-
                             </select>
 
-
                             <select id="needFilter">
-
                                 <option value="all">همه نیازها</option>
                                 <option value="uncovered">تأمین‌نشده</option>
                                 <option value="covered">تأمین‌شده</option>
-
                             </select>
 
-
                             <button class="reset-button" id="resetFilters">
-
                                 <i data-lucide="rotate-ccw"></i>
                                 پاک‌کردن فیلترها
-
                             </button>
 
                         </div>
-
 
                         <!-- نقشه -->
                         <div id="mapWrap" class="map-wrap">
@@ -390,7 +354,6 @@
                             </div>
 
                         </div>
-
 
                         <!-- راهنمای نقشه -->
                         <div class="map-legend">
@@ -414,7 +377,6 @@
 
                     </div>
 
-
                     <!-- جزئیات منطقه -->
                     <aside class="details-panel" id="regionDetails">
 
@@ -429,16 +391,11 @@
                                 <p>اطلاعات منطقه انتخاب‌شده</p>
                             </div>
 
-                            <button class="icon-button"
-                                id="closeDetails"
-                                aria-label="بستن جزئیات">
-
+                            <button class="icon-button" id="closeDetails" aria-label="بستن جزئیات">
                                 <i data-lucide="x"></i>
-
                             </button>
 
                         </div>
-
 
                         <div class="details-content">
 
@@ -464,7 +421,6 @@
 
                 </section>
 
-
                 <!-- بخش‌های پایینی -->
                 <section class="bottom-grid">
 
@@ -483,14 +439,11 @@
                             </div>
 
                             <button class="text-button">
-
                                 مشاهده همه
                                 <i data-lucide="arrow-left"></i>
-
                             </button>
 
                         </div>
-
 
                         <div class="table-container">
 
@@ -515,7 +468,6 @@
 
                     </div>
 
-
                     <!-- آخرین فعالیت‌ها -->
                     <div class="activity-panel">
 
@@ -532,7 +484,6 @@
 
                         </div>
 
-
                         <div class="activity-list">
 
                             <div class="activity-item">
@@ -548,7 +499,6 @@
 
                             </div>
 
-
                             <div class="activity-item">
 
                                 <div class="activity-icon green">
@@ -561,7 +511,6 @@
                                 </div>
 
                             </div>
-
 
                             <div class="activity-item">
 
@@ -588,9 +537,151 @@
 
     </div>
 
+    <!-- مودال ثبت و ویرایش منطقه -->
+    <div class="region-modal-overlay" id="regionModal" hidden>
 
-    <!-- کتابخانه‌ها -->
+        <section class="region-modal" role="dialog" aria-modal="true"
+                 aria-labelledby="regionModalTitle">
+
+            <header class="region-modal-header">
+
+                <div>
+                    <h2 id="regionModalTitle">ثبت منطقه جدید</h2>
+
+                    <p id="regionModalSubtitle">
+                        اطلاعات محدوده و وضعیت امدادی را وارد کنید.
+                    </p>
+                </div>
+
+                <button class="icon-button" id="closeRegionModal"
+                        type="button" aria-label="بستن">
+                    <i data-lucide="x"></i>
+                </button>
+
+            </header>
+
+            <form id="regionForm" novalidate>
+
+                <div class="region-modal-body">
+
+                    <!-- اطلاعات عمومی -->
+                    <section class="region-form-section">
+
+                        <h3>اطلاعات عمومی</h3>
+
+                        <div class="region-form-grid">
+
+                            <label class="region-form-field">
+                                <span>نام منطقه *</span>
+
+                                <input id="regionNameInput" name="name"
+                                       type="text" maxlength="100" required>
+                            </label>
+
+                            <label class="region-form-field">
+                                <span>جمعیت منطقه</span>
+
+                                <input id="regionPopulationInput" name="population"
+                                       type="number" min="0" step="1">
+                            </label>
+
+                            <label class="region-form-field">
+                                <span>شدت بحران *</span>
+
+                                <select id="regionSeverityInput" name="severity" required>
+                                    <option value="critical">بحرانی</option>
+                                    <option value="high">زیاد</option>
+                                    <option value="medium" selected>متوسط</option>
+                                    <option value="low">کم</option>
+                                </select>
+                            </label>
+
+                            <label class="region-form-field region-form-field-full">
+                                <span>توضیحات</span>
+
+                                <textarea id="regionDescriptionInput"
+                                          name="description" rows="3"
+                                          maxlength="1000"></textarea>
+                            </label>
+
+                        </div>
+
+                    </section>
+
+                    <!-- نیازهای منطقه -->
+                    <section class="region-form-section">
+
+                        <div class="region-section-heading">
+
+                            <div>
+                                <h3>نیازهای منطقه</h3>
+                                <p>نیازهای امدادی این منطقه را مشخص کنید.</p>
+                            </div>
+
+                            <button type="button" id="addNeedBtn"
+                                    class="region-add-button">
+                                <i data-lucide="plus"></i>
+                                افزودن نیاز
+                            </button>
+
+                        </div>
+
+                        <div id="needsList" class="region-dynamic-list"></div>
+
+                    </section>
+
+                    <!-- حوادث منطقه -->
+                    <section class="region-form-section">
+
+                        <div class="region-section-heading">
+
+                            <div>
+                                <h3>حوادث ثبت‌شده</h3>
+                                <p>حوادث مرتبط با این منطقه را وارد کنید.</p>
+                            </div>
+
+                            <button type="button" id="addIncidentBtn"
+                                    class="region-add-button">
+                                <i data-lucide="plus"></i>
+                                افزودن حادثه
+                            </button>
+
+                        </div>
+
+                        <div id="incidentsList" class="region-dynamic-list"></div>
+
+                    </section>
+
+                    <p id="regionFormError" class="region-form-error"
+                       role="alert" hidden></p>
+
+                </div>
+
+                <footer class="region-modal-footer">
+
+                    <button type="button" id="cancelRegionModal"
+                            class="region-cancel-button">
+                        انصراف
+                    </button>
+
+                    <button type="submit" id="saveRegionBtn"
+                            class="region-save-button">
+                        ثبت منطقه
+                    </button>
+
+                </footer>
+
+            </form>
+
+        </section>
+
+    </div>
+
+    <!-- کتابخانه Leaflet -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- کتابخانه رسم محدوده -->
+    <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
 
     <!-- فایل JavaScript پروژه -->
     <script src="./map.js"></script>
