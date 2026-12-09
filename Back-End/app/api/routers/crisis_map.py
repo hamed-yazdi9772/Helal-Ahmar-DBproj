@@ -1,11 +1,12 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.schemas.crisis_map import (
     ActivityResponse,
     Coverage,
     CrisisMapSummaryResponse,
-    RegionDetailResponse,
-    RegionMapResponse,
+    RegionCreateRequest,
+    RegionResponse,
+    RegionUpdateRequest,
     Severity,
 )
 from app.services.crisis_map_service import CrisisMapService
@@ -27,7 +28,7 @@ def get_crisis_map_service(db=Depends(get_db)) -> CrisisMapService:
 
 @router.get(
     "/regions",
-    response_model=list[RegionMapResponse],
+    response_model=list[RegionResponse],
 )
 def list_regions(
     severity: Severity | None = None,
@@ -44,13 +45,50 @@ def list_regions(
 
 @router.get(
     "/regions/{region_id}",
-    response_model=RegionDetailResponse,
+    response_model=RegionResponse,
 )
 def get_region(
     region_id: int,
     service: CrisisMapService = Depends(get_crisis_map_service),
 ):
     return service.get_region(region_id)
+
+
+@router.post(
+    "/regions",
+    response_model=RegionResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_region(
+    data: RegionCreateRequest,
+    service: CrisisMapService = Depends(get_crisis_map_service),
+):
+    return service.create_region(data)
+
+
+@router.put(
+    "/regions/{region_id}",
+    response_model=RegionResponse,
+)
+def update_region(
+    region_id: int,
+    data: RegionUpdateRequest,
+    service: CrisisMapService = Depends(get_crisis_map_service),
+):
+    return service.update_region(region_id, data)
+
+
+@router.delete(
+    "/regions/{region_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def delete_region(
+    region_id: int,
+    service: CrisisMapService = Depends(get_crisis_map_service),
+):
+    service.delete_region(region_id)
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get(

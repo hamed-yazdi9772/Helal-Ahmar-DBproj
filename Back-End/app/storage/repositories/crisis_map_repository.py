@@ -5,17 +5,13 @@ from app.schemas.crisis_map import (
     AllocationRecord,
     IncidentRecord,
     NeedRecord,
+    RegionCreateRequest,
     RegionRecord,
+    RegionUpdateRequest,
 )
 
 
 class CrisisMapRepository(ABC):
-    """
-    Read-only data access needed by the crisis map.
-
-    The SQL Server implementation will be added later.
-    """
-
     @abstractmethod
     def list_regions(self) -> list[RegionRecord]:
         pass
@@ -32,7 +28,6 @@ class CrisisMapRepository(ABC):
         self,
         region_id: int | None = None,
     ) -> list[NeedRecord]:
-        """Return all needs, or only the needs of one region."""
         pass
 
     @abstractmethod
@@ -40,7 +35,6 @@ class CrisisMapRepository(ABC):
         self,
         need_ids: list[int] | None = None,
     ) -> list[AllocationRecord]:
-        """Return all allocations, or only those of the given needs."""
         pass
 
     @abstractmethod
@@ -48,7 +42,6 @@ class CrisisMapRepository(ABC):
         self,
         region_id: int | None = None,
     ) -> list[IncidentRecord]:
-        """Return all incidents, or only those affecting one region."""
         pass
 
     @abstractmethod
@@ -60,5 +53,26 @@ class CrisisMapRepository(ABC):
         self,
         limit: int,
     ) -> list[ActivityRecord]:
-        """Return the newest activities first."""
+        pass
+
+    @abstractmethod
+    def create_region(
+        self,
+        data: RegionCreateRequest,
+    ) -> int:
+        pass
+
+    @abstractmethod
+    def update_region(
+        self,
+        region_id: int,
+        data: RegionUpdateRequest,
+    ) -> None:
+        pass
+
+    @abstractmethod
+    def delete_region(
+        self,
+        region_id: int,
+    ) -> None:
         pass

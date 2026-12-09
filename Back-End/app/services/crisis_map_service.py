@@ -1,6 +1,12 @@
 from collections import defaultdict
 
-from app.core.exceptions import NotFoundException
+from fastapi import status
+
+from app.core.exceptions import (
+    AppException,
+    BadRequestException,
+    NotFoundException,
+)
 from app.schemas.crisis_map import (
     ActivityResponse,
     AllocationRecord,
@@ -9,17 +15,16 @@ from app.schemas.crisis_map import (
     IncidentResponse,
     NeedRecord,
     NeedResponse,
-    RegionDetailResponse,
-    RegionMapResponse,
+    RegionCreateRequest,
     RegionRecord,
+    RegionResponse,
+    RegionUpdateRequest,
 )
 from app.storage.repositories.crisis_map_repository import (
     CrisisMapRepository,
 )
 
 
-# Higher number = more serious. Used for both incident severity and
-# need priority, which share the same four levels.
 LEVEL_RANK = {
     "low": 1,
     "medium": 2,
@@ -27,14 +32,10 @@ LEVEL_RANK = {
     "critical": 4,
 }
 
-# Allocations with these statuses do not count toward covering a need.
-# Every other status (pending, approved, active, completed, ...) counts,
-# which matches the current front-end behaviour.
 IGNORED_ALLOCATION_STATUSES = {"cancelled"}
 
 
 def _highest(levels: list[str]) -> str | None:
-    """Return the most serious level in the list, or None if empty."""
     if not levels:
         return None
 
@@ -45,16 +46,12 @@ class CrisisMapService:
     def __init__(self, repository: CrisisMapRepository):
         self.repository = repository
 
-    # ------------------------------------------------------------------
-    # Public use cases
-    # ------------------------------------------------------------------
-
     def list_regions(
         self,
         severity: str | None = None,
         coverage: str | None = None,
         search: str | None = None,
-    ) -> list[RegionMapResponse]:
+    ) -> list[RegionResponse]:
         regions = self.repository.list_regions()
         needs = self.repository.list_needs()
         allocations = self.repository.list_allocations()
@@ -85,7 +82,7 @@ class CrisisMapService:
 
         return result
 
-    def get_region(self, region_id: int) -> RegionDetailResponse:
+    def get_region(self, region_id: int) -> RegionResponse:
         region = self.repository.get_region(region_id)
 
         if not region:
@@ -97,17 +94,72 @@ class CrisisMapService:
         )
         incidents = self.repository.list_incidents(region_id)
 
-        need_responses = self._build_needs(needs, allocations)
-        base = self._build_region(region, need_responses, incidents)
-
-        return RegionDetailResponse(
-            **base.model_dump(),
-            needs=need_responses,
-            incidents=[
-                self._build_incident(incident)
-                for incident in incidents
-            ],
+        return self._build_region(
+            region,
+            self._build_needs(needs, allocations),
+            incidents,
         )
+
+    def create_region(
+        self,
+        data: RegionCreateRequest,
+    ) -> RegionResponse:
+        region_id = self.repository.create_region(data)
+
+        return self.get_region(region_id)
+
+    def update_region(
+        self,
+        region_id: int,
+        data: RegionUpdateRequest,
+    ) -> RegionResponse:
+        if not self.repository.get_region(region_id):
+            raise NotFoundException("Region not found")
+
+        existing_ids = {
+            need.id for need in self.repository.list_needs(region_id)
+        }
+        sent_ids = [
+            need.id for need in data.needs if need.id is not None
+        ]
+
+        if len(sent_ids) != len(set(sent_ids)):
+            raise BadRequestException("Duplicate need ids")
+
+        if not set(sent_ids) <= existing_ids:
+            raise BadRequestException(
+                "A need does not belong to this region"
+            )
+
+        removed_ids = existing_ids - set(sent_ids)
+
+        if removed_ids and self.repository.list_allocations(
+            list(removed_ids)
+        ):
+            raise AppException(
+                status.HTTP_409_CONFLICT,
+                "A need that already has allocations cannot be removed",
+            )
+
+        self.repository.update_region(region_id, data)
+
+        return self.get_region(region_id)
+
+    def delete_region(self, region_id: int) -> None:
+        if not self.repository.get_region(region_id):
+            raise NotFoundException("Region not found")
+
+        needs = self.repository.list_needs(region_id)
+
+        if needs and self.repository.list_allocations(
+            [need.id for need in needs]
+        ):
+            raise AppException(
+                status.HTTP_409_CONFLICT,
+                "A region whose needs have allocations cannot be deleted",
+            )
+
+        self.repository.delete_region(region_id)
 
     def get_summary(self) -> CrisisMapSummaryResponse:
         regions = self.list_regions()
@@ -132,10 +184,6 @@ class CrisisMapService:
             for activity in activities
         ]
 
-    # ------------------------------------------------------------------
-    # Business rules
-    # ------------------------------------------------------------------
-
     def _build_needs(
         self,
         needs: list[NeedRecord],
@@ -157,7 +205,6 @@ class CrisisMapService:
             responses.append(
                 NeedResponse(
                     id=need.id,
-                    code=need.code,
                     type=need.type,
                     quantity=need.quantity,
                     allocated_quantity=allocated,
@@ -178,11 +225,9 @@ class CrisisMapService:
         allocations: list[AllocationRecord],
     ) -> dict[int, list[NeedResponse]]:
         grouped: dict[int, list[NeedResponse]] = defaultdict(list)
-        responses = self._build_needs(needs, allocations)
-
         region_by_need = {need.id: need.region_id for need in needs}
 
-        for response in responses:
+        for response in self._build_needs(needs, allocations):
             grouped[region_by_need[response.id]].append(response)
 
         return grouped
@@ -203,45 +248,40 @@ class CrisisMapService:
         region: RegionRecord,
         needs: list[NeedResponse],
         incidents: list[IncidentRecord],
-    ) -> RegionMapResponse:
+    ) -> RegionResponse:
         uncovered = [
             need for need in needs if need.status == "uncovered"
         ]
 
-        # Region severity = most serious ACTIVE incident affecting it.
-        severity = _highest([
-            incident.severity
-            for incident in incidents
-            if incident.ended_at is None
-        ])
-
-        return RegionMapResponse(
+        return RegionResponse(
             id=region.id,
             code=region.code,
             name=region.name,
             population=region.population,
-            latitude=region.latitude,
-            longitude=region.longitude,
-            severity=severity,
-            # A region with no needs counts as covered.
+            lat=region.lat,
+            lng=region.lng,
+            severity=region.severity,
+            description=region.description,
+            geometry=region.geometry,
+            is_custom=region.geometry is not None,
+            created_at=region.created_at,
+            updated_at=region.updated_at,
             coverage="uncovered" if uncovered else "covered",
             needs_count=len(needs),
             uncovered_needs_count=len(uncovered),
             highest_uncovered_priority=_highest(
                 [need.priority for need in uncovered]
             ),
-        )
-
-    @staticmethod
-    def _build_incident(incident: IncidentRecord) -> IncidentResponse:
-        return IncidentResponse(
-            id=incident.id,
-            name=incident.name,
-            type=incident.type,
-            severity=incident.severity,
-            started_at=incident.started_at,
-            ended_at=incident.ended_at,
-            is_active=incident.ended_at is None,
+            needs=needs,
+            incidents=[
+                IncidentResponse(
+                    id=incident.id,
+                    type=incident.type,
+                    severity=incident.severity,
+                    time=incident.time,
+                )
+                for incident in incidents
+            ],
         )
 
     @staticmethod
