@@ -39,3 +39,28 @@ class UserRepository:
             is_active=bool(row.is_active),
             created_at=row.created_at,
         )
+
+    def update_user(
+        self,
+        user_id: int,
+        name: str,
+        phone: str,
+    ):
+        cursor = self.connection.cursor()
+
+        cursor.execute(
+            """
+            UPDATE Person
+            SET
+                FullName = ?,
+                Phone = ?
+            WHERE PersonID = ?
+            """,
+            name,
+            phone,
+            user_id,
+        )
+
+        self.connection.commit()
+
+        return self.get_user_by_id(user_id)
