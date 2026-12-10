@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#E31E24">
+  <title>داشبورد داوطلب | سامانه مدیریت بحران</title>
+  <link rel="stylesheet" href="../root.css">
+  <link rel="stylesheet" href="css/volunteer-dashboard.css">
+</head>
+<body>
+<a class="skip-link" href="#mainContent">رفتن به محتوای اصلی</a>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="منوی اصلی">
+    <button class="icon-button sidebar-close" id="sidebarClose" type="button" aria-label="بستن منو"><i data-lucide="x"></i></button>
+    <div class="brand">
+      <div class="brand-icon"><i data-lucide="heart-handshake" color="#E31E24"></i></div>
+      <div class="brand-text"><h2>سامانه مدیریت بحران</h2><span>با همکاری جمعیت هلال احمر</span></div>
+    </div>
+    <div class="sidebar-section">
+      <span class="sidebar-label">پنل داوطلب</span>
+      <nav class="sidebar-nav" aria-label="داوطلب">
+        <a href="volunteer-dashboard.html" class="nav-item active" aria-current="page"><i data-lucide="layout-dashboard"></i><span>داشبورد داوطلب</span></a>
+        <a href="../suggested-needs/suggested-needs.html" class="nav-item"><i data-lucide="clipboard-check"></i><span>نیازهای پیشنهادی</span></a>
+        <a href="../my-needs/my-needs.html" class="nav-item"><i data-lucide="clipboard-list"></i><span>نیازهای من</span></a>
+        <a href="../map/map.html" class="nav-item"><i data-lucide="map"></i><span>نقشه بحران</span></a>
+        <a href="../profile/profile.html" class="nav-item"><i data-lucide="user-round"></i><span>پروفایل من</span></a>
+      </nav>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-status"><span class="status-dot"></span><span>سامانه فعال است</span></div>
+      <div class="sidebar-user">
+        <div class="user-avatar"><i data-lucide="user-round"></i></div>
+        <div class="user-info"><strong id="sidebarUserName">داوطلب نمونه</strong><span>داوطلب</span></div>
+        <i data-lucide="ellipsis-vertical"></i>
+      </div>
+    </div>
+  </aside>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="بستن منو"></button>
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-right">
+        <button class="icon-button" id="sidebarToggle" type="button" aria-label="باز و بسته کردن منو" aria-controls="sidebar" aria-expanded="false"><i data-lucide="panel-right"></i></button>
+        <div class="page-heading"><h1>داشبورد داوطلب</h1><p>پنل داوطلب <span class="sep"><i data-lucide="chevron-left"></i></span> <b>تیم‌های من</b></p></div>
+      </div>
+      <div class="topbar-left">
+        <div class="system-status"><span class="status-dot"></span><span>وضعیت سامانه: آنلاین</span></div>
+        <button class="icon-button" type="button" aria-label="اعلان‌ها"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
+        <button class="icon-button" id="themeToggle" type="button" aria-label="تغییر پوسته" title="حالت تیره" aria-pressed="false"><span class="theme-toggle-icon"><i data-lucide="moon"></i></span></button>
+        <a class="header-profile" href="../profile/profile.html" aria-label="پروفایل من"><div class="user-avatar"><i data-lucide="user-round"></i></div><span id="headerUserName">داوطلب نمونه</span></a>
+      </div>
+    </header>
+    <main class="main-content" id="mainContent">
+      <section class="page-header">
+        <div><h2 class="page-title">تیم‌های من</h2><p class="page-description">تیم‌هایی که عضو آن‌ها هستید، وضعیت فعالیت و تخصص اعضای هر تیم را مشاهده کنید.</p></div>
+        <a class="btn btn-primary" href="../suggested-needs/suggested-needs.html"><i data-lucide="search"></i> مشاهده نیازهای پیشنهادی</a>
+      </section>
+
+      <section class="volunteer-welcome card">
+        <div class="welcome-mark"><i data-lucide="heart-handshake"></i></div>
+        <div class="welcome-copy"><span class="eyebrow">همراهی شما ارزشمند است</span><h2>به پنل داوطلبان خوش آمدید</h2><p>وضعیت تیم‌های عضویت و فرصت‌های مشارکت متناسب با مهارت و محل فعالیتتان را از اینجا پیگیری کنید.</p></div>
+        <div class="welcome-location"><i data-lucide="map-pin"></i><span>محل فعالیت: <strong>کرمان</strong></span></div>
+      </section>
+
+      <section class="stats-grid volunteer-stats" aria-label="خلاصه عضویت">
+        <article class="stat-card"><div class="stat-icon red"><i data-lucide="users-round"></i></div><div class="stat-info"><span class="stat-label">تیم‌های عضویت</span><strong class="stat-value" id="teamTotal">۰</strong><span class="stat-foot">تیم‌هایی که عضو آن‌ها هستید</span></div></article>
+        <article class="stat-card"><div class="stat-icon green"><i data-lucide="activity"></i></div><div class="stat-info"><span class="stat-label">تیم‌های فعال</span><strong class="stat-value success-value" id="teamActive">۰</strong><span class="stat-foot">در حال فعالیت عملیاتی</span></div></article>
+        <article class="stat-card"><div class="stat-icon blue"><i data-lucide="user-round-check"></i></div><div class="stat-info"><span class="stat-label">هم‌تیمی‌ها</span><strong class="stat-value" id="memberTotal">۰</strong><span class="stat-foot">اعضای تیم‌های شما</span></div></article>
+        <article class="stat-card"><div class="stat-icon orange"><i data-lucide="award"></i></div><div class="stat-info"><span class="stat-label">تخصص‌های ثبت‌شده</span><strong class="stat-value" id="skillTotal">۰</strong><span class="stat-foot">در پروفایل داوطلبی شما</span></div></article>
+      </section>
+
+      <section class="card teams-section">
+        <div class="section-heading"><div><h2 class="card-title">فهرست تیم‌های عضو</h2><p class="muted small">برای مشاهده اعضا و تخصص‌های هر تیم، گزینه جزئیات را انتخاب کنید.</p></div><span class="result-count" id="teamResultCount">۰ تیم</span></div>
+        <div class="filters team-filters">
+          <label class="search-box"><i data-lucide="search"></i><input id="teamSearch" type="search" placeholder="جست‌وجو بر اساس نام تیم یا کد..." aria-label="جست‌وجوی تیم‌ها"></label>
+          <select class="form-control" id="teamStatus"><option value="">همه وضعیت‌ها</option><option value="active">فعال</option><option value="standby">آماده‌باش</option><option value="inactive">غیرفعال</option></select>
+          <select class="form-control" id="teamSpecialty"><option value="">همه تخصص‌ها</option><option>امداد و نجات</option><option>کمک‌های اولیه</option><option>پشتیبانی و لجستیک</option><option>ارتباطات</option></select>
+        </div>
+        <div class="team-grid" id="teamGrid"></div>
+        <div class="empty-state" id="teamEmpty" hidden><i data-lucide="users"></i><strong>تیمی پیدا نشد</strong><span>عبارت جست‌وجو یا فیلترها را تغییر دهید.</span></div>
+      </section>
+      <p class="demo-note">این صفحه با داده‌های نمونه اجرا می‌شود. اطلاعات واقعی عضویت، تخصص‌ها و وضعیت تیم‌ها پس از اتصال به API سامانه دریافت خواهد شد.</p>
+    </main>
+  </div>
+</div>
+
+<dialog class="app-dialog" id="teamDetails" aria-labelledby="teamDetailsTitle">
+  <div class="dialog-head"><div><h2 id="teamDetailsTitle">جزئیات تیم</h2><p class="muted small">اعضا و تخصص‌های ثبت‌شده در تیم</p></div><button type="button" class="icon-btn" id="closeTeamDetails" aria-label="بستن"><i data-lucide="x"></i></button></div>
+  <div id="teamDetailsContent"></div>
+</dialog>
+<script src="../assets/js/lucide.min.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script src="js/volunteer-dashboard.js" defer></script>
+</body>
+</html>
