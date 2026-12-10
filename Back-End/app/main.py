@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routers import auth
+from app.api.routers import auth, users
 from app.core.config import settings
 
 app = FastAPI(
@@ -24,6 +24,11 @@ app.add_middleware(
 
 app.include_router(
     auth.router,
+    prefix=settings.API_PREFIX,
+)
+
+app.include_router(
+    users.router,
     prefix=settings.API_PREFIX,
 )
 
