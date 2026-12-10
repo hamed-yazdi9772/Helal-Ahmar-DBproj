@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#E31E24">
+  <title>نیازهای پیشنهادی | سامانه مدیریت بحران</title>
+  <link rel="stylesheet" href="../root.css">
+  <link rel="stylesheet" href="css/suggested-needs.css">
+</head>
+<body>
+<a class="skip-link" href="#mainContent">رفتن به محتوای اصلی</a>
+<div class="app-shell">
+ <aside class="sidebar" id="sidebar" aria-label="منوی اصلی">
+  <button class="icon-button sidebar-close" id="sidebarClose" type="button" aria-label="بستن منو"><i data-lucide="x"></i></button>
+  <div class="brand"><div class="brand-icon"><i data-lucide="heart-handshake" color="#E31E24"></i></div><div class="brand-text"><h2>سامانه مدیریت بحران</h2><span>با همکاری جمعیت هلال احمر</span></div></div>
+  <div class="sidebar-section"><span class="sidebar-label">پنل داوطلب</span><nav class="sidebar-nav" aria-label="داوطلب">
+   <a href="../volunteer-dashboard/volunteer-dashboard.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span>داشبورد داوطلب</span></a>
+   <a href="suggested-needs.html" class="nav-item active" aria-current="page"><i data-lucide="clipboard-check"></i><span>نیازهای پیشنهادی</span></a>
+   <a href="../my-needs/my-needs.html" class="nav-item"><i data-lucide="clipboard-list"></i><span>نیازهای من</span></a>
+   <a href="../map/map.html" class="nav-item"><i data-lucide="map"></i><span>نقشه بحران</span></a>
+   <a href="../profile/profile.html" class="nav-item"><i data-lucide="user-round"></i><span>پروفایل من</span></a>
+  </nav></div>
+  <div class="sidebar-footer"><div class="sidebar-status"><span class="status-dot"></span><span>سامانه فعال است</span></div><div class="sidebar-user"><div class="user-avatar"><i data-lucide="user-round"></i></div><div class="user-info"><strong id="sidebarUserName">داوطلب نمونه</strong><span>داوطلب</span></div><i data-lucide="ellipsis-vertical"></i></div></div>
+ </aside>
+ <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="بستن منو"></button>
+ <div class="main-wrapper">
+  <header class="topbar">
+   <div class="topbar-right"><button class="icon-button" id="sidebarToggle" type="button" aria-label="باز و بسته کردن منو" aria-controls="sidebar" aria-expanded="false"><i data-lucide="panel-right"></i></button><div class="page-heading"><h1>نیازهای پیشنهادی</h1><p>پنل داوطلب <span class="sep"><i data-lucide="chevron-left"></i></span> <b>فرصت‌های مشارکت</b></p></div></div>
+   <div class="topbar-left"><div class="system-status"><span class="status-dot"></span><span>وضعیت سامانه: آنلاین</span></div><button class="icon-button" type="button" aria-label="اعلان‌ها"><i data-lucide="bell"></i><span class="notification-dot"></span></button><button class="icon-button" id="themeToggle" type="button" aria-label="تغییر پوسته" title="حالت تیره" aria-pressed="false"><span class="theme-toggle-icon"><i data-lucide="moon"></i></span></button><a class="header-profile" href="../profile/profile.html" aria-label="پروفایل من"><div class="user-avatar"><i data-lucide="user-round"></i></div><span id="headerUserName">داوطلب نمونه</span></a></div>
+  </header>
+  <main class="main-content" id="mainContent">
+   <section class="page-header"><div><h2 class="page-title">نیازهای متناسب با شما</h2><p class="page-description">نیازهایی را ببینید که با مهارت‌ها و شهر محل فعالیت شما هم‌خوانی دارند و برای مشارکت اعلام آمادگی کنید.</p></div><div class="match-indicator"><i data-lucide="sparkles"></i><span>پیشنهاد بر اساس پروفایل داوطلب</span></div></section>
+   <section class="match-banner card"><div class="match-icon"><i data-lucide="target"></i></div><div><strong>پیشنهادهای مرتبط با مهارت و موقعیت شما</strong><p>مبنای تطبیق در این نمونه، شهر کرمان و تخصص‌های امداد و نجات، کمک‌های اولیه و پشتیبانی است.</p></div><a href="../profile/profile.html" class="text-link">مشاهده پروفایل <i data-lucide="arrow-left"></i></a></section>
+   <section class="stats-grid need-stats">
+    <article class="stat-card"><div class="stat-icon red"><i data-lucide="clipboard-list"></i></div><div class="stat-info"><span class="stat-label">کل پیشنهادهای مرتبط</span><strong class="stat-value" id="suggestedTotal">۰</strong><span class="stat-foot">مطابق معیارهای انتخاب‌شده</span></div></article>
+    <article class="stat-card"><div class="stat-icon orange"><i data-lucide="alert-circle"></i></div><div class="stat-info"><span class="stat-label">اولویت فوری</span><strong class="stat-value warn-value" id="urgentTotal">۰</strong><span class="stat-foot">نیازمند رسیدگی سریع</span></div></article>
+    <article class="stat-card"><div class="stat-icon blue"><i data-lucide="map-pin"></i></div><div class="stat-info"><span class="stat-label">در شهر شما</span><strong class="stat-value" id="localTotal">۰</strong><span class="stat-foot">واقع در کرمان</span></div></article>
+    <article class="stat-card"><div class="stat-icon green"><i data-lucide="hand-heart"></i></div><div class="stat-info"><span class="stat-label">اعلام آمادگی شما</span><strong class="stat-value success-value" id="interestTotal">۰</strong><span class="stat-foot">برای پیگیری توسط مسئول مربوط</span></div></article>
+   </section>
+   <section class="card suggested-section">
+    <div class="section-heading"><div><h2 class="card-title">فهرست نیازهای پیشنهادی</h2><p class="muted small">امتیاز تطبیق بر اساس مهارت، شهر و اولویت نیاز محاسبه شده است.</p></div><span class="result-count" id="needResultCount">۰ نیاز</span></div>
+    <div class="filters need-filters">
+     <label class="search-box"><i data-lucide="search"></i><input id="needSearch" type="search" placeholder="جست‌وجو بر اساس عنوان، کد یا منطقه..." aria-label="جست‌وجوی نیازها"></label>
+     <select class="form-control" id="cityFilter"><option value="">همه شهرها</option><option value="کرمان">کرمان</option><option value="رفسنجان">رفسنجان</option><option value="بم">بم</option><option value="سیرجان">سیرجان</option></select>
+     <select class="form-control" id="skillFilter"><option value="">همه تخصص‌ها</option><option>امداد و نجات</option><option>کمک‌های اولیه</option><option>پشتیبانی</option><option>حمل‌ونقل</option></select>
+     <select class="form-control" id="priorityFilter"><option value="">همه اولویت‌ها</option><option value="urgent">فوری</option><option value="high">زیاد</option><option value="normal">عادی</option></select>
+     <select class="form-control" id="statusFilter"><option value="">همه وضعیت‌ها</option><option value="open">در انتظار داوطلب</option><option value="partial">در حال تأمین</option></select>
+    </div>
+    <div id="needCards" class="need-grid"></div>
+    <div class="empty-state" id="needEmpty" hidden><i data-lucide="search-x"></i><strong>نیاز متناسبی پیدا نشد</strong><span>فیلترها را تغییر دهید یا بعداً دوباره بررسی کنید.</span></div>
+   </section>
+   <p class="demo-note">این صفحه در حال حاضر از داده‌های نمونه استفاده می‌کند. پیشنهاد نهایی باید در نسخه متصل، از مهارت‌ها و شهر ثبت‌شده در پروفایل داوطلب و نیازهای تأییدشده سامانه محاسبه شود.</p>
+  </main>
+ </div>
+</div>
+<dialog class="app-dialog" id="needDetails" aria-labelledby="detailsTitle"><div class="dialog-head"><div><h2 id="detailsTitle">جزئیات نیاز</h2><p class="muted small">اطلاعات و شرایط مشارکت</p></div><button type="button" class="icon-btn" id="closeDetails" aria-label="بستن"><i data-lucide="x"></i></button></div><div id="detailsContent"></div></dialog>
+<script src="../assets/js/lucide.min.js"></script><script src="../assets/js/layout.js"></script><script src="js/suggested-needs.js" defer></script>
+</body></html>
