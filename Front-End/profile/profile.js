@@ -1,9 +1,47 @@
 
-(() => {
-    const authUser = JSON.parse(sessionStorage.getItem("authUser") || "null");
+(async () => {
+    const token = sessionStorage.getItem("accessToken");
 
-    if (!authUser) {
+    if (!token) {
         window.location.replace("../auth/login.html");
+        return;
+    }
+
+    let authUser;
+
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8000/api/users/me",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        if (response.status === 401) {
+            sessionStorage.removeItem("accessToken");
+            sessionStorage.removeItem("authUser");
+            window.location.replace("../auth/login.html");
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("دریافت اطلاعات پروفایل ناموفق بود.");
+        }
+
+        authUser = await response.json();
+
+        // به‌روزرسانی اطلاعات ذخیره‌شده در مرورگر
+        sessionStorage.setItem(
+            "authUser",
+            JSON.stringify(authUser)
+        );
+
+    } catch (error) {
+        console.error("Profile API Error:", error);
+        alert("دریافت اطلاعات پروفایل با مشکل مواجه شد.");
         return;
     }
 
