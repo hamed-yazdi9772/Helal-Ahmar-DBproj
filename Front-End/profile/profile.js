@@ -95,12 +95,12 @@
         toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
     }
 
-    // ویرایش اطلاعات شخصی
-    document.getElementById('profileForm').addEventListener('submit', e => {
+
+    // ویرایش و ذخیره اطلاعات شخصی در بک‌اند
+    document.getElementById('profileForm').addEventListener('submit', async e => {
         e.preventDefault();
 
         const name = document.getElementById('fullName').value.trim();
-        const email = document.getElementById('email').value.trim();
         const phone = document.getElementById('phone').value.trim();
 
         if (name.length < 3) {
@@ -108,30 +108,82 @@
             return;
         }
 
-        if (!/^\S+@\S+\.\S+$/.test(email)) {
-            showToast('لطفاً ایمیل معتبر وارد کنید.');
-            return;
-        }
-
-        if (!/^09\d{9}$/.test(phone.replaceAll(' ', ''))) {
+        if (!/^09\d{9}$/.test(phone)) {
             showToast('شماره تلفن باید ۱۱ رقم و با ۰۹ شروع شود.');
             return;
         }
 
-        document.getElementById('profileDisplayName').textContent = name;
-        document.getElementById('profileDisplayEmail').textContent = email;
+        const submitButton = e.currentTarget.querySelector('[type="submit"]');
+        const originalText = submitButton.textContent;
 
-        document.getElementById('profileDisplayCity').textContent =
-            document.getElementById('city').value.trim() || '—';
+        submitButton.disabled = true;
+        submitButton.textContent = 'در حال ذخیره...';
 
-        document.getElementById('profileInitial').textContent =
-            [...name][0] || '؟';
+        try {
+            const response = await fetch(
+                'http://127.0.0.1:8000/api/users/me',
+                {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        phone: phone
+                    })
+                }
+            );
 
-        document.getElementById('headerUserName').textContent = name;
-        document.getElementById('sidebarUserName').textContent = name;
+            if (response.status === 401) {
+                sessionStorage.removeItem('accessToken');
+                sessionStorage.removeItem('authUser');
+                window.location.replace('../auth/login.html');
+                return;
+            }
 
-        showToast('تغییرات در پیش‌نمایش اعمال شد؛ ذخیره دائمی به بک‌اند نیاز دارد.');
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(
+                    Array.isArray(errorData.detail)
+                        ? 'اطلاعات واردشده معتبر نیست.'
+                        : errorData.detail || 'ذخیره اطلاعات ناموفق بود.'
+                );
+            }
+
+            // دریافت اطلاعات به‌روزشده از بک‌اند
+            authUser = await response.json();
+
+            // به‌روزرسانی اطلاعات ذخیره‌شده در مرورگر
+            sessionStorage.setItem(
+                'authUser',
+                JSON.stringify(authUser)
+            );
+
+            // به‌روزرسانی نمایش پروفایل
+            document.getElementById('profileDisplayName').textContent = authUser.name;
+            document.getElementById('profileDisplayEmail').textContent = authUser.email;
+            document.getElementById('sidebarUserName').textContent = authUser.name;
+            document.getElementById('headerUserName').textContent = authUser.name;
+
+            document.getElementById('profileInitial').textContent =
+                [...authUser.name][0] || '؟';
+
+            document.getElementById('fullName').value = authUser.name;
+            document.getElementById('email').value = authUser.email;
+            document.getElementById('phone').value = authUser.phone;
+
+            showToast('اطلاعات پروفایل با موفقیت ذخیره شد.');
+
+        } catch (error) {
+            console.error('Profile Update Error:', error);
+            showToast(error.message || 'ارتباط با سرور ناموفق بود.');
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = originalText;
+        }
     });
+
 
     // تنظیمات حساب و تغییر رمز عبور
     const passwordForm = document.getElementById('passwordForm');
