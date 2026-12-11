@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#991B1F">
+  <title>منابع و انبار | سامانه مدیریت بحران</title>
+  <link rel="stylesheet" href="./resources.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="منوی اصلی">
+    <button class="sidebar-close icon-button" id="sidebarClose" type="button" aria-label="بستن منو"><i data-lucide="x"></i></button>
+    <div class="brand">
+      <div class="brand-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="19" fill="#E31E24"/><circle cx="32" cy="17" r="17" fill="#991B1F"/></svg></div>
+      <div class="brand-text"><h2>سامانه مدیریت بحران</h2><span>با همکاری جمعیت هلال احمر</span></div>
+    </div>
+    <div class="sidebar-section">
+      <span class="sidebar-label">منوی اصلی</span>
+      <nav class="sidebar-nav">
+        <a href="../map/map.html" class="nav-item"><i data-lucide="map"></i><span>نقشه بحران</span></a>
+        <a href="../managerDashboard/dashboard.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span>داشبورد مدیر</span></a>
+        <a href="../incidents/incidents.html" class="nav-item"><i data-lucide="siren"></i><span>حادثه‌ها</span></a>
+        <a href="../regions/regions.html" class="nav-item"><i data-lucide="map-pin"></i><span>مناطق</span></a>
+        <a href="../managerNeeds/needs.html" class="nav-item"><i data-lucide="clipboard-list"></i><span>نیازها</span></a>
+        <a href="../team/team.html" class="nav-item"><i data-lucide="users"></i><span>تیم‌های امدادی</span></a>
+        <a href="../volunteers/volunteers.html" class="nav-item"><i data-lucide="user-round-check"></i><span>داوطلبان</span></a>
+        <a href="../allocation/allocation.html" class="nav-item"><i data-lucide="clipboard-check"></i><span>تخصیص</span></a>
+        <a href="./resources.html" class="nav-item active"><i data-lucide="package"></i><span>منابع و انبار</span></a>
+        <a href="#" class="nav-item"><i data-lucide="chart-no-axes-combined"></i><span>گزارش‌ها</span></a>
+      </nav>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-status"><span class="status-dot"></span><span>سامانه فعال است</span></div>
+      <div class="sidebar-user"><div class="user-avatar"><i data-lucide="user-round"></i></div><div class="user-info"><strong>مدیر سیستم</strong><span>مدیر بحران</span></div><i data-lucide="more-vertical"></i></div>
+    </div>
+  </aside>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="بستن منو"></button>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-right">
+        <button class="icon-button" id="sidebarToggle" aria-label="باز و بسته کردن منو"><i data-lucide="panel-right"></i></button>
+        <div class="page-heading"><h1>منابع و انبار</h1><p>مدیریت موجودی انبارها، کمک‌های اهدایی و اهداکنندگان</p></div>
+      </div>
+      <div class="topbar-left">
+        <div class="system-status"><span class="status-dot"></span><span>وضعیت سامانه: آنلاین</span></div>
+        <button class="icon-button" aria-label="اعلان‌ها"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
+        <button class="icon-button" id="themeToggle" aria-label="تغییر پوسته"><i data-lucide="moon"></i></button>
+        <a class="header-profile" href="../profile/profile.html" aria-label="پروفایل من"><div class="user-avatar"><i data-lucide="user-round"></i></div><span>کاربر</span></a>
+      </div>
+    </header>
+
+    <section class="page-content">
+      <div class="page-intro">
+        <div><h2>مدیریت منابع و انبارها</h2><p>وضعیت موجودی اقلام امدادی و کمک‌های دریافتی را مدیریت کنید.</p></div>
+        <button class="primary-button" id="addDonationBtn" type="button"><i data-lucide="plus"></i> ثبت کمک اهدایی</button>
+      </div>
+
+      <section class="stats-grid" aria-label="آمار منابع">
+        <article class="stat-card"><div class="stat-icon red"><i data-lucide="package"></i></div><div class="stat-info"><span>کل اقلام ثبت‌شده</span><strong id="totalItems">۰</strong><small>در تمام انبارها</small></div></article>
+        <article class="stat-card"><div class="stat-icon green"><i data-lucide="warehouse"></i></div><div class="stat-info"><span>انبارهای فعال</span><strong id="warehouseCount">۰</strong><small>دارای موجودی</small></div></article>
+        <article class="stat-card"><div class="stat-icon orange"><i data-lucide="alert-triangle"></i></div><div class="stat-info"><span>اقلام کم‌موجود</span><strong id="lowStockCount">۰</strong><small>نیازمند تأمین</small></div></article>
+        <article class="stat-card"><div class="stat-icon blue"><i data-lucide="hand-heart"></i></div><div class="stat-info"><span>کمک‌های ثبت‌شده</span><strong id="donationCount">۰</strong><small>کمک‌های دریافتی</small></div></article>
+      </section>
+
+      <section class="warehouse-section">
+        <div class="section-heading"><div><h3><i data-lucide="warehouse"></i> موجودی انبارها</h3><p>برای مشاهده اقلام هر انبار، انبار موردنظر را انتخاب کنید.</p></div><label class="warehouse-select"><span>انتخاب انبار</span><select id="warehouseFilter"><option value="all">همه انبارها</option></select></label></div>
+        <div class="warehouse-cards" id="warehouseCards"></div>
+      </section>
+
+      <section class="inventory-panel panel">
+        <div class="panel-heading">
+          <div><h3><i data-lucide="boxes"></i> فهرست موجودی اقلام</h3><p>موجودی فعلی، حد هشدار و محل نگهداری اقلام</p></div>
+          <span class="count-badge" id="inventoryCount">۰ قلم</span>
+        </div>
+        <div class="filters">
+          <label class="search-box"><i data-lucide="search"></i><input type="search" id="itemSearch" placeholder="جست‌وجوی نام قلم..." autocomplete="off"></label>
+          <label class="filter-field"><span>دسته‌بندی</span><select id="categoryFilter"><option value="all">همه دسته‌ها</option></select></label>
+          <label class="filter-field"><span>وضعیت موجودی</span><select id="stockFilter"><option value="all">همه وضعیت‌ها</option><option value="low">کم‌موجود</option><option value="normal">موجودی کافی</option></select></label>
+        </div>
+        <div class="table-container">
+          <table><thead><tr><th>نام قلم</th><th>دسته‌بندی</th><th>انبار</th><th>موجودی</th><th>حد هشدار</th><th>وضعیت</th></tr></thead><tbody id="inventoryTable"></tbody></table>
+          <div class="empty-state" id="inventoryEmpty" hidden><i data-lucide="package-search"></i><strong>قلمی پیدا نشد</strong><p>فیلترها یا عبارت جست‌وجو را تغییر دهید.</p></div>
+        </div>
+        <div class="panel-footer"><span id="inventorySummary">نمایش ۰ قلم</span><span class="demo-label"><i data-lucide="database"></i> داده آزمایشی</span></div>
+      </section>
+
+      <section class="lower-grid">
+        <section class="panel donations-panel">
+          <div class="panel-heading"><div><h3><i data-lucide="hand-heart"></i> آخرین کمک‌های دریافتی</h3><p>کمک‌هایی که اخیراً در سامانه ثبت شده‌اند</p></div><button class="text-button" id="showAllDonations" type="button">مشاهده همه</button></div>
+          <div class="donation-list" id="donationList"></div>
+        </section>
+        <section class="panel donors-panel">
+          <div class="panel-heading"><div><h3><i data-lucide="contact-round"></i> اهداکنندگان</h3><p>فهرست افراد و مجموعه‌های کمک‌کننده</p></div><button class="outline-button" id="addDonorBtn" type="button"><i data-lucide="plus"></i> اهداکننده جدید</button></div>
+          <div class="donor-list" id="donorList"></div>
+        </section>
+      </section>
+    </section>
+  </main>
+</div>
+
+<div class="modal-overlay" id="donationModal" hidden>
+  <section class="form-modal" role="dialog" aria-modal="true" aria-labelledby="donationModalTitle">
+    <header class="modal-header"><div><span class="modal-eyebrow">مدیریت کمک‌ها</span><h2 id="donationModalTitle">ثبت کمک اهدایی</h2></div><button class="icon-button" type="button" data-close-modal aria-label="بستن"><i data-lucide="x"></i></button></header>
+    <form id="donationForm">
+      <div class="form-grid">
+        <label class="form-field full"><span>نام اهداکننده <b>*</b></span><select id="donationDonor" required></select></label>
+        <label class="form-field"><span>قلم اهدایی <b>*</b></span><input id="donationItem" required placeholder="مثلاً آب معدنی"></label>
+        <label class="form-field"><span>دسته‌بندی <b>*</b></span><select id="donationCategory" required><option value="">انتخاب کنید</option><option>مواد غذایی</option><option>تجهیزات امدادی</option><option>بهداشتی</option><option>پوشاک و اقلام زیستی</option><option>دارویی</option><option>سایر</option></select></label>
+        <label class="form-field"><span>تعداد / مقدار <b>*</b></span><input id="donationQuantity" type="number" min="1" step="1" required placeholder="مثلاً ۱۰۰"></label>
+        <label class="form-field"><span>واحد</span><select id="donationUnit"><option>عدد</option><option>بسته</option><option>کارتن</option><option>کیلوگرم</option><option>لیتر</option></select></label>
+        <label class="form-field full"><span>انبار مقصد <b>*</b></span><select id="donationWarehouse" required></select></label>
+        <label class="form-field full"><span>توضیحات</span><textarea id="donationNotes" rows="3" placeholder="توضیحات تکمیلی (اختیاری)"></textarea></label>
+      </div>
+      <div class="form-error" id="donationError" role="alert"></div>
+      <footer class="modal-actions"><button type="button" class="secondary-button" data-close-modal>انصراف</button><button type="submit" class="primary-button"><i data-lucide="check"></i> ثبت کمک</button></footer>
+    </form>
+  </section>
+</div>
+
+<div class="modal-overlay" id="donorModal" hidden>
+  <section class="form-modal compact-modal" role="dialog" aria-modal="true" aria-labelledby="donorModalTitle">
+    <header class="modal-header"><div><span class="modal-eyebrow">دفتر اهداکنندگان</span><h2 id="donorModalTitle">ثبت اهداکننده جدید</h2></div><button class="icon-button" type="button" data-close-modal aria-label="بستن"><i data-lucide="x"></i></button></header>
+    <form id="donorForm">
+      <div class="form-grid">
+        <label class="form-field full"><span>نام و نام خانوادگی / نام مجموعه <b>*</b></span><input id="donorName" required placeholder="نام اهداکننده"></label>
+        <label class="form-field"><span>شماره تماس <b>*</b></span><input id="donorPhone" type="tel" required placeholder="09xxxxxxxxx" dir="ltr"></label>
+        <label class="form-field"><span>نوع اهداکننده</span><select id="donorType"><option>شخص حقیقی</option><option>مجموعه / سازمان</option></select></label>
+        <label class="form-field full"><span>توضیحات</span><textarea id="donorNotes" rows="3" placeholder="توضیحات اختیاری"></textarea></label>
+      </div>
+      <div class="form-error" id="donorError" role="alert"></div>
+      <footer class="modal-actions"><button type="button" class="secondary-button" data-close-modal>انصراف</button><button type="submit" class="primary-button"><i data-lucide="check"></i> ثبت اهداکننده</button></footer>
+    </form>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="./resources.js"></script>
+<script>if(window.lucide)lucide.createIcons();</script>
+</body>
+</html>

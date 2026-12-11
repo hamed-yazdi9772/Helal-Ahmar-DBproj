@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#991B1F">
+    <title>داوطلبان | سامانه مدیریت بحران</title>
+    <link rel="stylesheet" href="./volunteers.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="منوی اصلی">
+        <button class="sidebar-close icon-button" id="sidebarClose" type="button" aria-label="بستن منو"><i data-lucide="x"></i></button>
+        <div class="brand">
+            <div class="brand-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-label="نشان هلال قرمز"><circle cx="24" cy="24" r="19" fill="#E31E24"/><circle cx="32" cy="17" r="17" fill="#991B1F"/></svg></div>
+            <div class="brand-text"><h2>سامانه مدیریت بحران</h2><span>با همکاری جمعیت هلال احمر</span></div>
+        </div>
+        <div class="sidebar-section">
+            <span class="sidebar-label">منوی اصلی</span>
+            <nav class="sidebar-nav">
+                <a href="../map/map.html" class="nav-item"><i data-lucide="map"></i><span>نقشه بحران</span></a>
+                <a href="../managerDashboard/dashboard.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span>داشبورد مدیر</span></a>
+                <a href="../incidents/incidents.html" class="nav-item"><i data-lucide="siren"></i><span>حادثه‌ها</span></a>
+                <a href="../regions/regions.html" class="nav-item"><i data-lucide="map-pin"></i><span>مناطق</span></a>
+                <a href="../managerNeeds/needs.html" class="nav-item"><i data-lucide="clipboard-list"></i><span>نیازها</span></a>
+                <a href="../team/team.html" class="nav-item"><i data-lucide="users"></i><span>تیم‌های امدادی</span></a>
+                <a href="./volunteers.html" class="nav-item active"><i data-lucide="user-round-check"></i><span>داوطلبان</span></a>
+                <a href="../allocation/allocation.html" class="nav-item"><i data-lucide="clipboard-check"></i><span>تخصیص</span></a>
+                <a href="#" class="nav-item"><i data-lucide="package"></i><span>منابع و انبار</span></a>
+                <a href="#" class="nav-item"><i data-lucide="chart-no-axes-combined"></i><span>گزارش‌ها</span></a>
+            </nav>
+        </div>
+        <div class="sidebar-footer">
+            <div class="sidebar-status"><span class="status-dot"></span><span>سامانه فعال است</span></div>
+            <div class="sidebar-user"><div class="user-avatar"><i data-lucide="user-round"></i></div><div class="user-info"><strong>مدیر سیستم</strong><span>مدیر بحران</span></div><i data-lucide="more-vertical"></i></div>
+        </div>
+    </aside>
+    <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="بستن منو"></button>
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-right">
+                <button class="icon-button" id="sidebarToggle" aria-label="باز و بسته کردن منو"><i data-lucide="panel-right"></i></button>
+                <div class="page-heading"><h1>داوطلبان</h1><p>مدیریت و مشاهده اطلاعات داوطلبان جمعیت هلال احمر</p></div>
+            </div>
+            <div class="topbar-left">
+                <div class="system-status"><span class="status-dot"></span><span>وضعیت سامانه: آنلاین</span></div>
+                <button class="icon-button" aria-label="اعلان‌ها"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
+                <button class="icon-button" id="themeToggle" aria-label="تغییر پوسته"><i data-lucide="moon"></i></button>
+                <a class="header-profile" href="../profile/profile.html" aria-label="پروفایل من"><div class="user-avatar"><i data-lucide="user-round"></i></div><span id="headerUserName">کاربر</span></a>
+            </div>
+        </header>
+
+        <section class="page-content">
+            <div class="page-intro">
+                <div><h2>فهرست داوطلبان</h2><p>جست‌وجو، فیلتر و مشاهده جزئیات داوطلبان ثبت‌شده</p></div>
+                <div class="intro-note"><i data-lucide="info"></i><span>اطلاعات این صفحه فعلاً نمونه است</span></div>
+            </div>
+
+            <section class="stats-grid" aria-label="آمار داوطلبان">
+                <article class="stat-card"><div class="stat-icon red"><i data-lucide="users"></i></div><div class="stat-info"><span>کل داوطلبان</span><strong id="totalVolunteers">۰</strong><small>افراد ثبت‌شده</small></div></article>
+                <article class="stat-card"><div class="stat-icon green"><i data-lucide="user-check"></i></div><div class="stat-info"><span>آماده فعالیت</span><strong id="availableVolunteers">۰</strong><small>آماده اعزام</small></div></article>
+                <article class="stat-card"><div class="stat-icon orange"><i data-lucide="hard-hat"></i></div><div class="stat-info"><span>در حال مأموریت</span><strong id="busyVolunteers">۰</strong><small>مشغول فعالیت</small></div></article>
+                <article class="stat-card"><div class="stat-icon blue"><i data-lucide="map-pin"></i></div><div class="stat-info"><span>شهرهای فعال</span><strong id="activeCities">۰</strong><small>دارای داوطلب</small></div></article>
+            </section>
+
+            <section class="volunteers-panel">
+                <div class="panel-header">
+                    <div><h3><i data-lucide="list-filter"></i> فهرست داوطلبان</h3><p>برای مشاهده اطلاعات کامل، روی دکمه جزئیات کلیک کنید</p></div>
+                    <span class="result-count" id="resultCount">۰ داوطلب</span>
+                </div>
+                <div class="filters">
+                    <label class="search-box"><i data-lucide="search"></i><input id="searchInput" type="search" placeholder="جست‌وجوی نام، نام خانوادگی یا شماره تماس..." autocomplete="off"></label>
+                    <label class="filter-field"><span>شهر</span><select id="cityFilter"><option value="all">همه شهرها</option></select></label>
+                    <label class="filter-field"><span>مهارت</span><select id="skillFilter"><option value="all">همه مهارت‌ها</option></select></label>
+                    <label class="filter-field"><span>وضعیت</span><select id="statusFilter"><option value="all">همه وضعیت‌ها</option><option value="available">آماده فعالیت</option><option value="busy">در حال مأموریت</option><option value="inactive">غیرفعال</option></select></label>
+                    <button class="reset-button" id="resetFilters" type="button"><i data-lucide="rotate-ccw"></i> پاک‌کردن فیلترها</button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>داوطلب</th><th>شهر</th><th>مهارت‌ها</th><th>سابقه فعالیت</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+                        <tbody id="volunteersTable"></tbody>
+                    </table>
+                    <div class="empty-state" id="emptyState" hidden><div class="empty-icon"><i data-lucide="search-x"></i></div><strong>داوطلبی پیدا نشد</strong><p>عبارت جست‌وجو یا فیلترها را تغییر دهید.</p></div>
+                </div>
+                <div class="panel-footer"><span id="tableSummary">نمایش ۰ داوطلب</span><span class="demo-label"><i data-lucide="database"></i> داده آزمایشی (Demo)</span></div>
+            </section>
+        </section>
+    </main>
+</div>
+
+<div class="modal-overlay" id="volunteerModal" hidden>
+    <section class="details-modal" role="dialog" aria-modal="true" aria-labelledby="modalName">
+        <header class="modal-header"><div><span class="modal-eyebrow">پرونده داوطلب</span><h2 id="modalName">جزئیات داوطلب</h2></div><button class="icon-button" id="closeModal" type="button" aria-label="بستن"><i data-lucide="x"></i></button></header>
+        <div class="modal-body" id="modalBody"></div>
+        <footer class="modal-footer"><button class="secondary-button" id="closeModalFooter" type="button">بستن</button></footer>
+    </section>
+</div>
+
+<script src="./volunteers.js"></script>
+<script>if (window.lucide) lucide.createIcons();</script>
+</body>
+</html>

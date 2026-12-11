@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#991B1F">
+  <title>گزارش‌ها | سامانه مدیریت بحران</title>
+  <link rel="stylesheet" href="./reports.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="منوی اصلی">
+    <button class="sidebar-close icon-button" id="sidebarClose" type="button" aria-label="بستن منو"><i data-lucide="x"></i></button>
+    <div class="brand">
+      <div class="brand-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="19" fill="#E31E24"/><circle cx="32" cy="17" r="17" fill="#991B1F"/></svg></div>
+      <div class="brand-text"><h2>سامانه مدیریت بحران</h2><span>با همکاری جمعیت هلال احمر</span></div>
+    </div>
+    <div class="sidebar-section">
+      <span class="sidebar-label">منوی اصلی</span>
+      <nav class="sidebar-nav">
+        <a href="../map/map.html" class="nav-item"><i data-lucide="map"></i><span>نقشه بحران</span></a>
+        <a href="../managerDashboard/dashboard.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span>داشبورد مدیر</span></a>
+        <a href="../incidents/incidents.html" class="nav-item"><i data-lucide="siren"></i><span>حادثه‌ها</span></a>
+        <a href="../regions/regions.html" class="nav-item"><i data-lucide="map-pin"></i><span>مناطق</span></a>
+        <a href="../managerNeeds/needs.html" class="nav-item"><i data-lucide="clipboard-list"></i><span>نیازها</span></a>
+        <a href="../team/team.html" class="nav-item"><i data-lucide="users"></i><span>تیم‌های امدادی</span></a>
+        <a href="../volunteers/volunteers.html" class="nav-item"><i data-lucide="user-round-check"></i><span>داوطلبان</span></a>
+        <a href="../allocation/allocation.html" class="nav-item"><i data-lucide="clipboard-check"></i><span>تخصیص</span></a>
+        <a href="../resources/resources.html" class="nav-item"><i data-lucide="package"></i><span>منابع و انبار</span></a>
+        <a href="./reports.html" class="nav-item active"><i data-lucide="chart-no-axes-combined"></i><span>گزارش‌ها</span></a>
+      </nav>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-status"><span class="status-dot"></span><span>سامانه فعال است</span></div>
+      <div class="sidebar-user"><div class="user-avatar"><i data-lucide="user-round"></i></div><div class="user-info"><strong>مدیر سیستم</strong><span>مدیر بحران</span></div><i data-lucide="more-vertical"></i></div>
+    </div>
+  </aside>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="بستن منو"></button>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-right">
+        <button class="icon-button" id="sidebarToggle" aria-label="باز و بسته کردن منو"><i data-lucide="panel-right"></i></button>
+        <div class="page-heading"><h1>گزارش‌ها</h1><p>گزارش‌گیری و تحلیل عملکرد عملیات امدادی</p></div>
+      </div>
+      <div class="topbar-left">
+        <div class="system-status"><span class="status-dot"></span><span>وضعیت سامانه: آنلاین</span></div>
+        <button class="icon-button" aria-label="اعلان‌ها"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
+        <button class="icon-button" id="themeToggle" aria-label="تغییر پوسته"><i data-lucide="moon"></i></button>
+        <a class="header-profile" href="../profile/profile.html" aria-label="پروفایل من"><div class="user-avatar"><i data-lucide="user-round"></i></div><span>کاربر</span></a>
+      </div>
+    </header>
+
+    <section class="page-content">
+      <div class="page-intro">
+        <div><h2>مرکز گزارش‌های مدیریتی</h2><p>وضعیت نیازها، منابع، داوطلبان و مناطق عملیاتی را بررسی کنید.</p></div>
+        <div class="report-actions">
+          <label class="period-select"><i data-lucide="calendar-days"></i><select id="periodFilter"><option value="all">تمام دوره‌ها</option><option value="month">ماه جاری</option><option value="week">هفته جاری</option></select></label>
+          <button class="outline-button" id="printReport" type="button"><i data-lucide="printer"></i> چاپ گزارش</button>
+        </div>
+      </div>
+
+      <section class="summary-grid">
+        <article class="summary-card"><div class="summary-icon red"><i data-lucide="clipboard-list"></i></div><div><span>نیازهای تأمین‌نشده</span><strong id="uncoveredTotal">۰</strong><small>نیاز باقی‌مانده</small></div></article>
+        <article class="summary-card"><div class="summary-icon green"><i data-lucide="users"></i></div><div><span>داوطلبان فعال</span><strong id="activeVolunteerTotal">۰</strong><small>دارای فعالیت ثبت‌شده</small></div></article>
+        <article class="summary-card"><div class="summary-icon blue"><i data-lucide="package-check"></i></div><div><span>مصرف منابع</span><strong id="resourceConsumedTotal">۰</strong><small>واحد در دوره انتخابی</small></div></article>
+        <article class="summary-card"><div class="summary-icon orange"><i data-lucide="map-pin"></i></div><div><span>مناطق نیازمند رسیدگی</span><strong id="criticalRegionTotal">۰</strong><small>دارای نیاز بالا</small></div></article>
+      </section>
+
+      <div class="reports-grid">
+        <section class="report-card uncovered-card">
+          <div class="report-heading"><div class="report-title-icon red"><i data-lucide="clipboard-list"></i></div><div><span class="report-number">گزارش ۰۱</span><h3>نیازهای تأمین‌نشده</h3><p>نیازهایی که هنوز به‌طور کامل تأمین نشده‌اند</p></div></div>
+          <div class="report-highlight"><div><span>مجموع مقدار تأمین‌نشده</span><strong id="uncoveredQuantity">۰</strong></div><span class="highlight-tag danger-tag"><i data-lucide="alert-circle"></i> نیازمند پیگیری</span></div>
+          <div class="mini-table-wrap"><table><thead><tr><th>عنوان نیاز</th><th>منطقه</th><th>باقی‌مانده</th><th>اولویت</th></tr></thead><tbody id="uncoveredTable"></tbody></table></div>
+          <button class="report-link" data-report="uncovered" type="button">مشاهده جزئیات گزارش <i data-lucide="arrow-left"></i></button>
+        </section>
+
+        <section class="report-card active-volunteer-card">
+          <div class="report-heading"><div class="report-title-icon green"><i data-lucide="award"></i></div><div><span class="report-number">گزارش ۰۲</span><h3>فعال‌ترین داوطلب</h3><p>داوطلب با بیشترین تعداد فعالیت ثبت‌شده</p></div></div>
+          <div class="top-volunteer" id="topVolunteer"></div>
+          <div class="volunteer-metrics" id="volunteerMetrics"></div>
+          <div class="mini-table-wrap"><table><thead><tr><th>نام داوطلب</th><th>فعالیت</th><th>ساعت</th></tr></thead><tbody id="volunteerTable"></tbody></table></div>
+          <button class="report-link" data-report="volunteers" type="button">مشاهده رتبه‌بندی داوطلبان <i data-lucide="arrow-left"></i></button>
+        </section>
+
+        <section class="report-card consumption-card">
+          <div class="report-heading"><div class="report-title-icon blue"><i data-lucide="chart-no-axes-combined"></i></div><div><span class="report-number">گزارش ۰۳</span><h3>میزان مصرف منابع</h3><p>مقایسه مصرف اقلام امدادی در دوره انتخابی</p></div></div>
+          <div class="chart-legend"><span><i class="legend-dot"></i> میزان مصرف</span><strong id="consumptionTotalLabel">۰ واحد</strong></div>
+          <div class="bar-chart" id="consumptionChart" role="img" aria-label="نمودار میزان مصرف منابع"></div>
+          <div class="chart-footnote"><i data-lucide="info"></i> مقادیر بر اساس داده‌های نمونه نمایش داده شده‌اند.</div>
+          <button class="report-link" data-report="consumption" type="button">مشاهده جزئیات مصرف <i data-lucide="arrow-left"></i></button>
+        </section>
+
+        <section class="report-card low-stock-card">
+          <div class="report-heading"><div class="report-title-icon orange"><i data-lucide="alert-triangle"></i></div><div><span class="report-number">گزارش ۰۴</span><h3>منابع دارای موجودی کم</h3><p>اقلامی که موجودی آن‌ها به حد هشدار رسیده است</p></div></div>
+          <div class="low-stock-summary"><strong id="lowStockTotal">۰</strong><span>قلم نیازمند تأمین</span></div>
+          <div class="mini-table-wrap"><table><thead><tr><th>قلم</th><th>انبار</th><th>موجودی</th><th>حد هشدار</th></tr></thead><tbody id="lowStockTable"></tbody></table></div>
+          <button class="report-link" data-report="lowstock" type="button">مشاهده همه اقلام کم‌موجود <i data-lucide="arrow-left"></i></button>
+        </section>
+
+        <section class="report-card regions-card">
+          <div class="report-heading"><div class="report-title-icon purple"><i data-lucide="map-pinned"></i></div><div><span class="report-number">گزارش ۰۵</span><h3>مناطق با بیشترین نیاز</h3><p>مقایسه مناطق بر اساس تعداد و شدت نیازها</p></div></div>
+          <div class="region-ranking" id="regionRanking"></div>
+          <div class="region-note"><i data-lucide="lightbulb"></i><span>مناطق با امتیاز نیاز بالاتر، در اولویت بررسی و تخصیص منابع قرار می‌گیرند.</span></div>
+          <button class="report-link" data-report="regions" type="button">مشاهده گزارش مناطق <i data-lucide="arrow-left"></i></button>
+        </section>
+      </div>
+      <div class="data-note"><i data-lucide="database"></i><span>این گزارش‌ها در حال حاضر با داده‌های آزمایشی ساخته شده‌اند. پس از آماده‌شدن بک‌اند، اطلاعات مستقیماً از دیتابیس دریافت خواهد شد.</span></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-overlay" id="detailModal" hidden>
+  <section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <header class="modal-header"><div><span class="report-number">جزئیات گزارش</span><h2 id="detailTitle">گزارش</h2></div><button class="icon-button" id="closeDetail" type="button" aria-label="بستن"><i data-lucide="x"></i></button></header>
+    <div class="detail-modal-content" id="detailContent"></div>
+    <footer class="modal-footer"><button class="outline-button" id="closeDetailFooter" type="button">بستن</button></footer>
+  </section>
+</div>
+<script src="./reports.js"></script>
+<script>if(window.lucide)lucide.createIcons();</script>
+</body>
+</html>
