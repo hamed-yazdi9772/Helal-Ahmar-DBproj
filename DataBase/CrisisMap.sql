@@ -59,14 +59,6 @@ CREATE TABLE Allocation (
 );
 
 
-CREATE TABLE Team (
-    TeamID INT IDENTITY(1,1) PRIMARY KEY,
-    Name NVARCHAR(100) NOT NULL,
-    Status VARCHAR(20) NOT NULL
-        CHECK (Status IN ('active', 'standby', 'inactive'))
-);
-
-
 CREATE TABLE Activity (
     ActivityID INT IDENTITY(1,1) PRIMARY KEY,
     [Type] VARCHAR(30) NOT NULL,
@@ -121,15 +113,6 @@ VALUES
     (9, 100, 'approved');
 
 
-INSERT INTO Team (Name, Status)
-VALUES
-    (N'تیم امداد آلفا', 'active'),
-    (N'تیم امداد بتا', 'active'),
-    (N'تیم پزشکی', 'active'),
-    (N'تیم پشتیبان', 'standby'),
-    (N'تیم قدیمی', 'inactive');
-
-
 INSERT INTO Activity ([Type], Title, Description, CreatedAt)
 VALUES
     ('incident', N'ثبت حادثه جدید', N'زلزله در منطقه شمالی ثبت شد', DATEADD(HOUR, -1, SYSUTCDATETIME())),
@@ -143,7 +126,6 @@ SELECT 'Region' AS TableName, COUNT(*) AS Total FROM Region
 UNION ALL SELECT 'RegionIncident', COUNT(*) FROM RegionIncident
 UNION ALL SELECT 'Need', COUNT(*) FROM Need
 UNION ALL SELECT 'Allocation', COUNT(*) FROM Allocation
-UNION ALL SELECT 'Team', COUNT(*) FROM Team
 UNION ALL SELECT 'Activity', COUNT(*) FROM Activity;
 
 
