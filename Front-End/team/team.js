@@ -6,108 +6,92 @@
 
 
 /* =========================================
-   Sample Data
+   API Connection
 ========================================= */
 
-let teams = [
+const API_BASE = "http://127.0.0.1:8000/api";
 
-    {
-        code: "T-101",
-        name: "تیم امداد شمال",
-        status: "active",
-        description: "تیم عملیاتی امداد و نجات در مناطق شمالی",
-        members: [
-            { id: 1, name: "علی رضایی", role: "leader", date: "2026-10-12" },
-            { id: 2, name: "محمد احمدی", role: "member", date: "2026-10-13" },
-            { id: 3, name: "حسین کریمی", role: "member", date: "2026-10-15" }
-        ]
-    },
+const ERROR_MESSAGES = {
+    "Team already has a leader": "این تیم از قبل سرپرست دارد.",
+    "Volunteer is already a member of a team": "این داوطلب قبلاً عضو یک تیم شده است.",
+    "Team code already exists": "این کد تیم قبلاً ثبت شده است.",
+    "Team not found": "تیم موردنظر پیدا نشد.",
+    "Volunteer not found": "داوطلب موردنظر پیدا نشد.",
+    "Member not found in this team": "این عضو در این تیم وجود ندارد.",
+    "Promote another member to leader before removing the current leader":
+        "ابتدا یکی از اعضای دیگر را سرپرست کنید؛ سپس می‌توانید سرپرست فعلی را حذف کنید."
+};
 
-    {
-        code: "T-102",
-        name: "تیم پشتیبانی مرکزی",
-        status: "active",
-        description: "مسئولیت پشتیبانی و هماهنگی عملیات امدادی",
-        members: [
-            { id: 4, name: "رضا محمدی", role: "leader", date: "2026-10-10" },
-            { id: 5, name: "امیر حسینی", role: "member", date: "2026-10-11" }
-        ]
-    },
+async function api(path, options = {}) {
 
-    {
-        code: "T-103",
-        name: "تیم درمان",
-        status: "active",
-        description: "ارائه خدمات درمانی و کمک‌های اولیه",
-        members: [
-            { id: 6, name: "مهدی موسوی", role: "leader", date: "2026-10-08" },
-            { id: 7, name: "سارا احمدی", role: "member", date: "2026-10-09" }
-        ]
-    },
+    let response;
 
-    {
-        code: "T-104",
-        name: "تیم لجستیک",
-        status: "standby",
-        description: "پشتیبانی و هماهنگی انتقال تجهیزات و منابع",
-        members: [
-            { id: 8, name: "علی مرادی", role: "leader", date: "2026-10-07" }
-        ]
-    },
+    try {
 
-    {
-        code: "T-105",
-        name: "تیم امداد شرق",
-        status: "inactive",
-        description: "تیم امدادی مستقر در مناطق شرقی",
-        members: [
-            { id: 9, name: "آرمان نوری", role: "leader", date: "2026-10-05" }
-        ]
+        response = await fetch(API_BASE + path, {
+            headers: { "Content-Type": "application/json" },
+            ...options,
+            body: options.body ? JSON.stringify(options.body) : undefined
+        });
+
+    } catch (error) {
+
+        throw new Error("اتصال به سرور برقرار نشد. مطمئن شوید بک‌اند اجرا شده است.");
+
     }
 
-];
+    if (response.status === 204) return null;
 
+    const result = await response.json().catch(() => ({}));
 
-const volunteers = [
+    if (!response.ok) {
 
-    { id: 10, name: "پارسا رحیمی" },
-    { id: 11, name: "نیما جعفری" },
-    { id: 12, name: "آرین کاظمی" },
-    { id: 13, name: "مبین شریفی" },
-    { id: 14, name: "کیان رضایی" },
-    { id: 15, name: "سینا اکبری" },
-    { id: 16, name: "یاسین احمدی" }
+        const detail = result.detail;
 
-];
+        if (Array.isArray(detail)) {
 
+            const codeError = detail.some(item =>
+                Array.isArray(item.loc) && item.loc.includes("code")
+            );
 
-let selectedTeamCode = null;
+            throw new Error(
+                codeError
+                    ? "کد تیم فقط می‌تواند شامل حروف انگلیسی، عدد، - و _ و حداکثر ۲۰ کاراکتر باشد."
+                    : "اطلاعات واردشده معتبر نیست."
+            );
 
+        }
 
-const activities = [
+        throw new Error(
+            ERROR_MESSAGES[detail] || detail || "ارتباط با سرور ناموفق بود."
+        );
 
-    {
-        icon: "users-round",
-        tone: "blue",
-        title: "ایجاد تیم امداد شمال",
-        detail: "تیم جدید در سامانه ثبت شده است."
-    },
-
-    {
-        icon: "user-plus",
-        tone: "green",
-        title: "افزودن عضو جدید",
-        detail: "یک داوطلب به تیم پشتیبانی مرکزی اضافه شد."
-    },
-
-    {
-        icon: "shield-check",
-        tone: "red",
-        title: "تعیین سرپرست تیم",
-        detail: "نقش سرپرست برای یکی از داوطلبان ثبت شد."
     }
 
-];
+    return result;
+
+}
+
+
+/* =========================================
+   Data (loaded from the server)
+========================================= */
+
+let teams = [];
+let volunteers = [];
+let activities = [];
+
+let selectedTeamId = null;
+
+
+const ACTIVITY_STYLES = {
+    "ایجاد تیم جدید": ["users-round", "blue"],
+    "ویرایش تیم": ["pencil", "blue"],
+    "افزودن داوطلب به تیم": ["user-plus", "green"],
+    "تغییر سرپرست تیم": ["shield-check", "red"],
+    "حذف عضو از تیم": ["user-round-x", "red"],
+    "حذف تیم": ["trash-2", "red"]
+};
 
 
 /* =========================================
@@ -291,12 +275,12 @@ function renderTeams(searchValue = "") {
 
         const avatars = previewMembers.map(member => {
 
-            const firstLetter = member.name.trim().charAt(0);
+            const firstLetter = member.fullName.trim().charAt(0);
 
             return `
                 <div
                     class="member-avatar"
-                    title="${escapeHTML(member.name)}">
+                    title="${escapeHTML(member.fullName)}">
 
                     ${escapeHTML(firstLetter)}
 
@@ -387,7 +371,7 @@ function renderTeams(searchValue = "") {
                         <button
                             type="button"
                             class="team-delete-btn"
-                            data-delete-team="${escapeHTML(team.code)}"
+                            data-delete-team="${team.id}"
                             aria-label="حذف تیم ${escapeHTML(team.name)}"
                             title="حذف تیم">
 
@@ -399,7 +383,7 @@ function renderTeams(searchValue = "") {
                         <button
                             type="button"
                             class="team-details-btn"
-                            data-team="${escapeHTML(team.code)}">
+                            data-team="${team.id}">
 
                             مشاهده جزئیات
                             <i data-lucide="arrow-left"></i>
@@ -460,18 +444,93 @@ function renderActivities() {
 }
 
 
-function addActivity(title, detail, icon = "users-round") {
+async function loadTeams() {
 
-    activities.unshift({
-        icon,
-        tone: "green",
-        title,
-        detail
-    });
+    try {
 
-    activities.splice(5);
+        teams = await api("/teams");
+
+    } catch (error) {
+
+        showToast(error.message);
+
+    }
+
+    renderTeams(getSearchValue());
+
+}
+
+
+async function loadActivities() {
+
+    try {
+
+        const list = await api("/teams/activities?limit=5");
+
+        activities = list.map(item => {
+
+            const [icon, tone] =
+                ACTIVITY_STYLES[item.title] || ["users-round", "green"];
+
+            return {
+                icon,
+                tone,
+                title: item.title,
+                detail: item.description
+            };
+
+        });
+
+    } catch (error) {
+
+        activities = [];
+
+    }
 
     renderActivities();
+
+}
+
+
+async function loadVolunteers() {
+
+    try {
+
+        volunteers = await api("/teams/volunteers/available");
+
+    } catch (error) {
+
+        volunteers = [];
+
+        showToast(error.message);
+
+    }
+
+    renderVolunteerOptions();
+
+}
+
+
+function replaceTeam(updated) {
+
+    const index = teams.findIndex(item => item.id === updated.id);
+
+    if (index === -1) {
+        teams.unshift(updated);
+    } else {
+        teams[index] = updated;
+    }
+
+}
+
+
+function refreshTeamViews(team) {
+
+    renderMembers(team);
+
+    renderTeamSummary(team);
+
+    renderTeams(getSearchValue());
 
 }
 
@@ -580,7 +639,7 @@ function initializeCreateTeam() {
     });
 
 
-    form.addEventListener("submit", event => {
+    form.addEventListener("submit", async event => {
 
         event.preventDefault();
 
@@ -592,57 +651,60 @@ function initializeCreateTeam() {
         const status = document.getElementById("teamStatus").value;
 
 
-        if (!code || !name) {
+        if (!name) {
 
-            showToast("لطفاً اطلاعات تیم را کامل کنید.");
-
-            return;
-
-        }
-
-
-        const duplicate = teams.some(team =>
-            team.code.toLowerCase() === code.toLowerCase()
-        );
-
-
-        if (duplicate) {
-
-            showToast("این کد تیم قبلاً ثبت شده است.");
+            showToast("لطفاً نام تیم را وارد کنید.");
 
             return;
 
         }
 
 
-        const newTeam = {
+        if (code && !/^[A-Za-z0-9][A-Za-z0-9_-]{0,19}$/.test(code)) {
 
-            code,
-            name,
-            status,
+            showToast(
+                "کد تیم فقط می‌تواند شامل حروف انگلیسی، عدد، - و _ و حداکثر ۲۰ کاراکتر باشد."
+            );
 
-            description: "تیم امدادی ثبت‌شده در سامانه",
+            return;
 
-            members: []
-
-        };
+        }
 
 
-        teams.unshift(newTeam);
+        const submitButton = form.querySelector('button[type="submit"]');
+
+        if (submitButton) submitButton.disabled = true;
 
 
-        addActivity(
-            "ایجاد تیم جدید",
-            `تیم ${name} در سامانه ثبت شد.`,
-            "users-round"
-        );
+        try {
 
+            await api("/teams", {
+                method: "POST",
+                body: {
+                    code: code || null,
+                    name,
+                    status,
+                    description: "تیم امدادی ثبت‌شده در سامانه"
+                }
+            });
 
-        renderTeams(getSearchValue());
+            await loadTeams();
 
-        closeModal("teamModal");
+            await loadActivities();
 
-        showToast("تیم جدید با موفقیت ایجاد شد.");
+            closeModal("teamModal");
+
+            showToast("تیم جدید با موفقیت ایجاد شد.");
+
+        } catch (error) {
+
+            showToast(error.message);
+
+        } finally {
+
+            if (submitButton) submitButton.disabled = false;
+
+        }
 
     });
 
@@ -660,24 +722,14 @@ function renderVolunteerOptions() {
     if (!select) return;
 
 
-    const usedIds = teams.flatMap(team =>
-        team.members.map(member => member.id)
-    );
-
-
-    const availableVolunteers = volunteers.filter(volunteer =>
-        !usedIds.includes(volunteer.id)
-    );
-
-
     select.innerHTML = `
 
         <option value="">انتخاب داوطلب</option>
 
-        ${availableVolunteers.map(volunteer => `
+        ${volunteers.map(volunteer => `
 
             <option value="${volunteer.id}">
-                ${escapeHTML(volunteer.name)}
+                ${escapeHTML(volunteer.fullName)}
             </option>
 
         `).join("")}
@@ -691,16 +743,16 @@ function renderVolunteerOptions() {
    Team Details
 ========================================= */
 
-function openTeamDetails(teamCode) {
+async function openTeamDetails(teamId) {
 
     const team = teams.find(item =>
-        item.code === teamCode
+        item.id === teamId
     );
 
     if (!team) return;
 
 
-    selectedTeamCode = teamCode;
+    selectedTeamId = teamId;
 
 
     setText("detailsTeamName", team.name);
@@ -712,8 +764,6 @@ function openTeamDetails(teamCode) {
 
     renderMembers(team);
 
-    renderVolunteerOptions();
-
 
     const dateInput = document.getElementById("membershipDate");
 
@@ -723,6 +773,10 @@ function openTeamDetails(teamCode) {
 
 
     openModal("detailsModal");
+
+
+    // فهرست داوطلبان آزاد هر بار از سرور خوانده می‌شود
+    await loadVolunteers();
 
 }
 
@@ -823,11 +877,11 @@ function renderMembers(team) {
 
                 <div class="member-row-info">
 
-                    <strong>${escapeHTML(member.name)}</strong>
+                    <strong>${escapeHTML(member.fullName)}</strong>
 
                     <span>
                         تاریخ عضویت:
-                        ${escapeHTML(member.date)}
+                        ${escapeHTML(member.joinedAt)}
                     </span>
 
                 </div>
@@ -840,9 +894,9 @@ function renderMembers(team) {
                         <button
                             type="button"
                             class="member-promote-btn"
-                            data-promote-member="${member.id}"
+                            data-promote-member="${member.personId}"
                             title="تعیین به‌عنوان سرپرست"
-                            aria-label="تعیین ${escapeHTML(member.name)} به‌عنوان سرپرست">
+                            aria-label="تعیین ${escapeHTML(member.fullName)} به‌عنوان سرپرست">
 
                             <i data-lucide="shield-check"></i>
                             <span>سرپرست‌کردن</span>
@@ -860,9 +914,9 @@ function renderMembers(team) {
                     <button
                         type="button"
                         class="member-remove-btn"
-                        data-remove-member="${member.id}"
+                        data-remove-member="${member.personId}"
                         title="حذف عضو از تیم"
-                        aria-label="حذف ${escapeHTML(member.name)} از تیم">
+                        aria-label="حذف ${escapeHTML(member.fullName)} از تیم">
 
                         <i data-lucide="user-round-x"></i>
 
@@ -893,13 +947,13 @@ function initializeAddMember() {
     if (!form) return;
 
 
-    form.addEventListener("submit", event => {
+    form.addEventListener("submit", async event => {
 
         event.preventDefault();
 
 
         const team = teams.find(item =>
-            item.code === selectedTeamCode
+            item.id === selectedTeamId
         );
 
         if (!team) return;
@@ -923,88 +977,42 @@ function initializeAddMember() {
         }
 
 
-        const volunteer = volunteers.find(item =>
-            item.id === volunteerId
-        );
+        try {
 
-
-        if (!volunteer) {
-
-            showToast("داوطلب انتخاب‌شده معتبر نیست.");
-
-            return;
-
-        }
-
-
-        const alreadyMember = teams.some(item =>
-            item.members.some(member => member.id === volunteerId)
-        );
-
-
-        if (alreadyMember) {
-
-            showToast("این داوطلب قبلاً عضو یک تیم شده است.");
-
-            return;
-
-        }
-
-
-        if (role === "leader") {
-
-            const hasLeader = team.members.some(member =>
-                member.role === "leader"
+            const updated = await api(
+                "/teams/" + selectedTeamId + "/members",
+                {
+                    method: "POST",
+                    body: {
+                        personId: volunteerId,
+                        role,
+                        joinedAt: date
+                    }
+                }
             );
 
+            replaceTeam(updated);
 
-            if (hasLeader) {
+            refreshTeamViews(updated);
 
-                showToast("این تیم از قبل سرپرست دارد.");
+            await loadVolunteers();
 
-                return;
+            await loadActivities();
 
-            }
+
+            form.reset();
+
+            document.getElementById("membershipDate").value =
+                new Date().toISOString().slice(0, 10);
+
+
+            showToast("داوطلب با موفقیت به تیم اضافه شد.");
+
+        } catch (error) {
+
+            showToast(error.message);
 
         }
-
-
-        team.members.push({
-
-            id: volunteer.id,
-
-            name: volunteer.name,
-
-            role,
-
-            date
-
-        });
-
-
-        renderMembers(team);
-
-        renderTeamSummary(team);
-
-        renderVolunteerOptions();
-
-        renderTeams(getSearchValue());
-
-
-        addActivity(
-            "افزودن داوطلب به تیم",
-            `${volunteer.name} به تیم ${team.name} اضافه شد.`,
-            "user-plus"
-        );
-
-
-        form.reset();
-
-        document.getElementById("membershipDate").value =
-            new Date().toISOString().slice(0, 10);
-
-
-        showToast("داوطلب با موفقیت به تیم اضافه شد.");
 
     });
 
@@ -1015,10 +1023,10 @@ function initializeAddMember() {
    Delete Team
 ========================================= */
 
-function deleteTeam(teamCode) {
+async function deleteTeam(teamId) {
 
     const team = teams.find(item =>
-        item.code === teamCode
+        item.id === teamId
     );
 
     if (!team) return;
@@ -1040,37 +1048,39 @@ function deleteTeam(teamCode) {
     if (!window.confirm(message)) return;
 
 
-    // حذف تیم از فهرست تیم‌ها
-    teams = teams.filter(item =>
-        item.code !== teamCode
-    );
+    try {
+
+        await api("/teams/" + teamId, { method: "DELETE" });
+
+        teams = teams.filter(item =>
+            item.id !== teamId
+        );
 
 
-    // اگر جزئیات همین تیم باز است، پنجره بسته شود
-    if (selectedTeamCode === teamCode) {
+        // اگر جزئیات همین تیم باز است، پنجره بسته شود
+        if (selectedTeamId === teamId) {
 
-        closeModal("detailsModal");
+            closeModal("detailsModal");
 
-        selectedTeamCode = null;
+            selectedTeamId = null;
+
+        }
+
+
+        renderTeams(getSearchValue());
+
+        await loadVolunteers();
+
+        await loadActivities();
+
+
+        showToast("تیم با موفقیت حذف شد.");
+
+    } catch (error) {
+
+        showToast(error.message);
 
     }
-
-
-    // ثبت فعالیت
-    addActivity(
-        "حذف تیم",
-        `تیم ${team.name} از سامانه حذف شد.`,
-        "trash-2"
-    );
-
-
-    // به‌روزرسانی اطلاعات
-    renderTeams(getSearchValue());
-
-    renderVolunteerOptions();
-
-
-    showToast("تیم با موفقیت حذف شد.");
 
 }
 
@@ -1079,34 +1089,24 @@ function deleteTeam(teamCode) {
    Remove Member From Team
 ========================================= */
 
-function removeMember(teamCode, memberId) {
+async function removeMember(teamId, personId) {
 
     const team = teams.find(item =>
-        item.code === teamCode
+        item.id === teamId
     );
 
     if (!team) return;
 
 
     const member = team.members.find(item =>
-        item.id === memberId
+        item.personId === personId
     );
 
     if (!member) return;
 
 
-    // بررسی اینکه عضو، آخرین سرپرست تیم نباشد
-    const isLastLeader =
-
-        member.role === "leader" &&
-
-        !team.members.some(item =>
-            item.id !== memberId &&
-            item.role === "leader"
-        );
-
-
-    if (isLastLeader) {
+    // سرپرست تیم تا زمانی که سرپرست دیگری تعیین نشده حذف نمی‌شود
+    if (member.role === "leader") {
 
         showToast(
             "ابتدا یکی از اعضای دیگر را سرپرست کنید؛ سپس می‌توانید سرپرست فعلی را حذف کنید."
@@ -1119,7 +1119,7 @@ function removeMember(teamCode, memberId) {
 
     const confirmed = window.confirm(
 
-        `آیا می‌خواهید «${member.name}» را از تیم «${team.name}» خارج کنید؟
+        `آیا می‌خواهید «${member.fullName}» را از تیم «${team.name}» خارج کنید؟
 
 اطلاعات او در فهرست داوطلبان باقی می‌ماند.`
 
@@ -1129,31 +1129,29 @@ function removeMember(teamCode, memberId) {
     if (!confirmed) return;
 
 
-    // حذف فقط از اعضای همین تیم
-    team.members = team.members.filter(item =>
-        item.id !== memberId
-    );
+    try {
+
+        const updated = await api(
+            "/teams/" + teamId + "/members/" + personId,
+            { method: "DELETE" }
+        );
+
+        replaceTeam(updated);
+
+        refreshTeamViews(updated);
+
+        await loadVolunteers();
+
+        await loadActivities();
 
 
-    // به‌روزرسانی پنجره جزئیات و آمار
-    renderMembers(team);
+        showToast("عضو با موفقیت از تیم خارج شد.");
 
-    renderTeamSummary(team);
+    } catch (error) {
 
-    renderVolunteerOptions();
+        showToast(error.message);
 
-    renderTeams(getSearchValue());
-
-
-    // ثبت فعالیت
-    addActivity(
-        "حذف عضو از تیم",
-        `${member.name} از تیم ${team.name} خارج شد.`,
-        "user-round-x"
-    );
-
-
-    showToast("عضو با موفقیت از تیم خارج شد.");
+    }
 
 }
 
@@ -1162,17 +1160,17 @@ function removeMember(teamCode, memberId) {
    Promote Member To Team Leader
 ========================================= */
 
-function promoteMember(teamCode, memberId) {
+async function promoteMember(teamId, personId) {
 
     const team = teams.find(item =>
-        item.code === teamCode
+        item.id === teamId
     );
 
     if (!team) return;
 
 
     const member = team.members.find(item =>
-        item.id === memberId
+        item.personId === personId
     );
 
     if (!member || member.role === "leader") return;
@@ -1185,39 +1183,35 @@ function promoteMember(teamCode, memberId) {
 
     const confirmationText = currentLeader
 
-        ? `سرپرستی تیم «${team.name}» از ${currentLeader.name} به ${member.name} منتقل شود؟`
+        ? `سرپرستی تیم «${team.name}» از ${currentLeader.fullName} به ${member.fullName} منتقل شود؟`
 
-        : `${member.name} به‌عنوان سرپرست تیم «${team.name}» تعیین شود؟`;
+        : `${member.fullName} به‌عنوان سرپرست تیم «${team.name}» تعیین شود؟`;
 
 
     if (!window.confirm(confirmationText)) return;
 
 
-    // فقط یک سرپرست برای تیم باقی می‌ماند
-    team.members.forEach(item => {
+    try {
 
-        item.role = item.id === memberId
-            ? "leader"
-            : "member";
+        const updated = await api(
+            "/teams/" + teamId + "/members/" + personId + "/leader",
+            { method: "PATCH" }
+        );
 
-    });
+        replaceTeam(updated);
 
+        refreshTeamViews(updated);
 
-    renderMembers(team);
-
-    renderTeamSummary(team);
-
-    renderTeams(getSearchValue());
+        await loadActivities();
 
 
-    addActivity(
-        "تغییر سرپرست تیم",
-        `${member.name} به‌عنوان سرپرست تیم ${team.name} تعیین شد.`,
-        "shield-check"
-    );
+        showToast("سرپرست تیم با موفقیت تغییر کرد.");
 
+    } catch (error) {
 
-    showToast("سرپرست تیم با موفقیت تغییر کرد.");
+        showToast(error.message);
+
+    }
 
 }
 
@@ -1284,7 +1278,7 @@ function initializeTeamCards() {
 
             event.stopPropagation();
 
-            deleteTeam(deleteButton.dataset.deleteTeam);
+            deleteTeam(Number(deleteButton.dataset.deleteTeam));
 
             return;
 
@@ -1299,7 +1293,7 @@ function initializeTeamCards() {
 
         if (detailsButton) {
 
-            openTeamDetails(detailsButton.dataset.team);
+            openTeamDetails(Number(detailsButton.dataset.team));
 
         }
 
@@ -1333,7 +1327,7 @@ function initializeMemberActions() {
                 removeButton.dataset.removeMember
             );
 
-            removeMember(selectedTeamCode, memberId);
+            removeMember(selectedTeamId, memberId);
 
             return;
 
@@ -1352,7 +1346,7 @@ function initializeMemberActions() {
                 promoteButton.dataset.promoteMember
             );
 
-            promoteMember(selectedTeamCode, memberId);
+            promoteMember(selectedTeamId, memberId);
 
         }
 
@@ -1590,9 +1584,9 @@ function initializeDate() {
 
 function initializeTeamsPage() {
 
-    renderTeams();
+    loadTeams();
 
-    renderActivities();
+    loadActivities();
 
     initializeTheme();
 

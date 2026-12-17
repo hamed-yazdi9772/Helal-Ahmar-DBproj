@@ -229,21 +229,6 @@
                 </div>
 
 
-                <!-- پیام اطلاع‌رسانی -->
-                <div class="notice">
-
-                    <span class="notice-icon">
-                        <i data-lucide="info"></i>
-                    </span>
-
-                    <span>
-                        اطلاعات تیم‌ها و داوطلبان در این نسخه آزمایشی است
-                        و هنوز به پایگاه داده SQL Server متصل نشده است.
-                    </span>
-
-                </div>
-
-
                 <!-- کارت‌های آماری -->
                 <section class="stats-grid">
 
@@ -425,9 +410,13 @@
 
                 <div class="form-group">
 
-                    <label for="teamCode">کد تیم</label>
+                    <label for="teamCode">کد تیم (اختیاری)</label>
 
-                    <input class="form-control" type="text" id="teamCode" placeholder="مثلاً T-106" required>
+                    <input class="form-control" type="text" id="teamCode" placeholder="مثلاً T-106" maxlength="20" dir="ltr">
+
+                    <small class="field-hint">
+                        اگر خالی بگذارید، کد به‌صورت خودکار ساخته می‌شود. فقط حروف انگلیسی، عدد، - و _ مجاز است.
+                    </small>
 
                 </div>
 
@@ -443,7 +432,7 @@
 
                 <div class="form-group">
 
-                    <label for="teamStatus">وضعیت عملیاتی نمونه</label>
+                    <label for="teamStatus">وضعیت عملیاتی</label>
 
                     <select class="form-control" id="teamStatus">
 
@@ -452,10 +441,6 @@
                         <option value="inactive">غیرفعال</option>
 
                     </select>
-
-                    <small class="field-hint">
-                        این وضعیت در نسخه آزمایشی نمایش داده می‌شود.
-                    </small>
 
                 </div>
 

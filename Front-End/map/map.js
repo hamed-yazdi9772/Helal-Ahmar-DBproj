@@ -6,107 +6,65 @@
 
 
 /* =========================================
-   1. Sample Database
+   1. API Connection and Data
 ========================================= */
 
-const regions = [
-    {
-        id: 1,
-        code: "R-001",
-        name: "منطقه شمالی",
-        population: 125000,
-        lat: 35.804,
-        lng: 51.420,
-        severity: "critical",
-        needs: [
-            { id: "N-101", type: "آب آشامیدنی", quantity: 500, priority: "critical" },
-            { id: "N-102", type: "مواد غذایی", quantity: 300, priority: "high" }
-        ],
-        incidents: [
-            { type: "زلزله", severity: "زیاد", time: "امروز" }
-        ]
-    },
-    {
-        id: 2,
-        code: "R-002",
-        name: "منطقه مرکزی",
-        population: 210000,
-        lat: 35.699,
-        lng: 51.405,
-        severity: "high",
-        needs: [
-            { id: "N-201", type: "دارو", quantity: 200, priority: "high" },
-            { id: "N-202", type: "پتو", quantity: 150, priority: "medium" }
-        ],
-        incidents: [
-            { type: "آتش‌سوزی", severity: "متوسط", time: "امروز" }
-        ]
-    },
-    {
-        id: 3,
-        code: "R-003",
-        name: "منطقه جنوبی",
-        population: 180000,
-        lat: 35.625,
-        lng: 51.410,
-        severity: "medium",
-        needs: [
-            { id: "N-301", type: "آب آشامیدنی", quantity: 250, priority: "medium" },
-            { id: "N-302", type: "مواد غذایی", quantity: 100, priority: "low" }
-        ],
-        incidents: [
-            { type: "سیل", severity: "متوسط", time: "دیروز" }
-        ]
-    },
-    {
-        id: 4,
-        code: "R-004",
-        name: "منطقه غربی",
-        population: 95000,
-        lat: 35.720,
-        lng: 51.300,
-        severity: "low",
-        needs: [
-            { id: "N-401", type: "پتو", quantity: 100, priority: "low" }
-        ],
-        incidents: [
-            { type: "حادثه شهری", severity: "کم", time: "دیروز" }
-        ]
-    },
-    {
-        id: 5,
-        code: "R-005",
-        name: "منطقه شرقی",
-        population: 140000,
-        lat: 35.730,
-        lng: 51.520,
-        severity: "high",
-        needs: [
-            { id: "N-501", type: "دارو", quantity: 180, priority: "critical" },
-            { id: "N-502", type: "مواد غذایی", quantity: 220, priority: "high" }
-        ],
-        incidents: [
-            { type: "زلزله", severity: "زیاد", time: "امروز" }
-        ]
+const API_BASE = "http://127.0.0.1:8000/api";
+
+const ERROR_MESSAGES = {
+    "Region not found": "منطقه موردنظر پیدا نشد.",
+    "Duplicate need ids": "شناسه نیازها تکراری است.",
+    "A need does not belong to this region": "یکی از نیازها متعلق به این منطقه نیست.",
+    "A need that already has allocations cannot be removed":
+        "نیازی که تخصیص دارد حذف نمی‌شود. فقط مقدار یا اولویت آن را ویرایش کنید.",
+    "A region whose needs have allocations cannot be deleted":
+        "این منطقه نیازهایی با تخصیص ثبت‌شده دارد و حذف نمی‌شود.",
+    "Region could not be updated because of related data":
+        "به‌دلیل وجود اطلاعات وابسته، ویرایش منطقه ممکن نشد.",
+    "Region could not be deleted because of related data":
+        "به‌دلیل وجود اطلاعات وابسته، حذف منطقه ممکن نشد."
+};
+
+async function api(path, options = {}) {
+    let response;
+
+    try {
+        response = await fetch(API_BASE + path, {
+            headers: { "Content-Type": "application/json" },
+            ...options,
+            body: options.body ? JSON.stringify(options.body) : undefined
+        });
+    } catch (error) {
+        throw new Error(
+            "اتصال به سرور برقرار نشد. مطمئن شوید بک‌اند اجرا شده است."
+        );
     }
-];
 
+    if (response.status === 204) return null;
 
-/* =========================================
-   2. Sample Allocations
-========================================= */
+    const result = await response.json().catch(() => ({}));
 
-const allocations = [
-    { id: 1, needId: "N-101", quantity: 200, status: "completed" },
-    { id: 2, needId: "N-102", quantity: 300, status: "completed" },
-    { id: 3, needId: "N-201", quantity: 200, status: "completed" },
-    { id: 4, needId: "N-202", quantity: 150, status: "completed" },
-    { id: 5, needId: "N-301", quantity: 250, status: "completed" },
-    { id: 6, needId: "N-302", quantity: 50, status: "approved" },
-    { id: 7, needId: "N-401", quantity: 100, status: "completed" },
-    { id: 8, needId: "N-501", quantity: 0, status: "pending" },
-    { id: 9, needId: "N-502", quantity: 100, status: "approved" }
-];
+    if (!response.ok) {
+        const detail = result.detail;
+
+        if (Array.isArray(detail)) {
+            throw new Error(
+                "اطلاعات واردشده معتبر نیست: " +
+                detail.map(item => item.msg).join("، ")
+            );
+        }
+
+        throw new Error(
+            ERROR_MESSAGES[detail] || detail || "ارتباط با سرور ناموفق بود."
+        );
+    }
+
+    return result;
+}
+
+// داده‌ها از سرور خوانده می‌شوند
+let regions = [];
+let activeTeamsCount = 0;
 
 
 /* =========================================
@@ -118,13 +76,10 @@ let markers = [];
 let selectedRegion = null;
 
 let drawnItems = null;
-let drawnRegions = [];
 
 let isDrawingRegion = false;
 let pendingRegionLayer = null;
 let editingRegionId = null;
-
-const CUSTOM_REGIONS_KEY = "crisisred-custom-regions";
 
 const severityLabels = {
     critical: "بحرانی",
@@ -163,37 +118,18 @@ function escapeHTML(value) {
     });
 }
 
-function getAllocatedQuantity(needId) {
-    return allocations
-        .filter(item =>
-            item.needId === needId &&
-            item.status !== "cancelled"
-        )
-        .reduce((total, item) => {
-            return total + Number(item.quantity);
-        }, 0);
-}
-
 function getNeedStatus(need) {
-    const allocated = getAllocatedQuantity(need.id);
-
-    return allocated >= need.quantity
-        ? "covered"
-        : "uncovered";
+    return need.status;
 }
 
 function getRegionUncoveredNeeds(region) {
     return (region.needs || []).filter(need => {
-        return getNeedStatus(need) === "uncovered";
+        return need.status === "uncovered";
     });
 }
 
 function getRegionCoverage(region) {
-    const uncovered = getRegionUncoveredNeeds(region);
-
-    return uncovered.length === 0
-        ? "covered"
-        : "uncovered";
+    return region.coverage;
 }
 
 function getRegionMarkerColor(region) {
@@ -391,7 +327,7 @@ function showRegionDetails(regionId) {
     const coverage = getRegionCoverage(region);
 
     const needsHTML = (region.needs || []).map(need => {
-        const allocated = getAllocatedQuantity(need.id);
+        const allocated = need.allocatedQuantity;
         const status = getNeedStatus(need);
 
         const statusText = status === "covered"
@@ -755,7 +691,7 @@ function updateStatistics() {
     if (totalElement) totalElement.textContent = formatNumber(totalRegions);
     if (criticalElement) criticalElement.textContent = formatNumber(criticalRegions);
     if (unmetElement) unmetElement.textContent = formatNumber(unmetNeeds);
-    if (teamsElement) teamsElement.textContent = formatNumber(12);
+    if (teamsElement) teamsElement.textContent = formatNumber(activeTeamsCount);
 }
 
 
@@ -1260,6 +1196,10 @@ function addNeedRow(need = {}) {
     const row = document.createElement("div");
     row.className = "region-dynamic-item";
 
+    if (need.id) {
+        row.dataset.needId = need.id;
+    }
+
     const typeField = document.createElement("div");
     typeField.className = "region-dynamic-field";
 
@@ -1487,7 +1427,7 @@ function readRegionForm() {
         }
 
         needs.push({
-            id: `CN-${Date.now()}-${needs.length + 1}-${Math.random().toString(36).slice(2, 7)}`,
+            id: row.dataset.needId ? Number(row.dataset.needId) : undefined,
             type,
             quantity: Number(quantityValue),
             priority
@@ -1561,7 +1501,7 @@ function showRegionFormError(message) {
    29. Save Region Form
 ========================================= */
 
-function handleRegionFormSubmit(event) {
+async function handleRegionFormSubmit(event) {
     event.preventDefault();
 
     const elements = getModalElements();
@@ -1574,13 +1514,19 @@ function handleRegionFormSubmit(event) {
 
     const information = result.data;
 
-    if (editingRegionId !== null) {
-        updateCustomRegion(editingRegionId, information);
-    } else {
-        createCustomRegion(information);
-    }
+    if (elements.saveButton) elements.saveButton.disabled = true;
 
-    closeRegionModal(false);
+    try {
+        const saved = editingRegionId !== null
+            ? await updateCustomRegion(editingRegionId, information)
+            : await createCustomRegion(information);
+
+        if (saved) closeRegionModal(false);
+    } catch (error) {
+        showRegionFormError(error.message);
+    } finally {
+        if (elements.saveButton) elements.saveButton.disabled = false;
+    }
 }
 
 
@@ -1603,75 +1549,56 @@ function handleRegionCreated(event) {
    31. Create Custom Region
 ========================================= */
 
-function createCustomRegion(information) {
-    if (!pendingRegionLayer) return;
+async function createCustomRegion(information) {
+    if (!pendingRegionLayer) return false;
 
     const layer = pendingRegionLayer;
     const center = layer.getBounds().getCenter();
 
-    const nextId = Date.now();
-
-    const customRegion = {
-        id: nextId,
-
-        code: `R-${String(
-            Math.max(
-                0,
-                ...regions.map(region => {
-                    const match = String(region.code || "").match(/(\d+)$/);
-                    return match ? Number(match[1]) : 0;
-                })
-            ) + 1
-        ).padStart(3, "0")}`,
-
-        name: information.name,
-        population: information.population,
-
-        lat: Number(center.lat.toFixed(6)),
-        lng: Number(center.lng.toFixed(6)),
-
-        severity: information.severity,
-        description: information.description,
-
-        needs: information.needs,
-        incidents: information.incidents,
-
-        createdAt: new Date().toISOString(),
-
-        geometry: layer.toGeoJSON().geometry,
-        isCustom: true
-    };
+    const saved = await api("/crisis-map/regions", {
+        method: "POST",
+        body: {
+            name: information.name,
+            population: information.population,
+            severity: information.severity,
+            description: information.description,
+            lat: Number(center.lat.toFixed(6)),
+            lng: Number(center.lng.toFixed(6)),
+            geometry: layer.toGeoJSON().geometry,
+            needs: information.needs,
+            incidents: information.incidents
+        }
+    });
 
     layer.feature = {
         type: "Feature",
         properties: {
-            id: customRegion.id,
-            name: customRegion.name
+            id: saved.id,
+            name: saved.name
         }
     };
 
-    layer._crisisRegionId = customRegion.id;
+    layer._crisisRegionId = saved.id;
 
     drawnItems.addLayer(layer);
 
-    addCustomRegionPopup(layer, customRegion);
+    addCustomRegionPopup(layer, saved);
 
-    drawnRegions.push(customRegion);
-    regions.push(customRegion);
+    regions.push(saved);
 
     pendingRegionLayer = null;
-
-    saveCustomRegions();
 
     resetFilters();
     updateStatistics();
 
-    showRegionDetails(customRegion.id);
+    showRegionDetails(saved.id);
 
     map.setView(
-        [customRegion.lat, customRegion.lng],
+        [saved.lat, saved.lng],
         13
     );
+
+    return true;
 }
 
 
@@ -1679,42 +1606,30 @@ function createCustomRegion(information) {
    32. Update Custom Region
 ========================================= */
 
-function updateCustomRegion(regionId, information) {
+async function updateCustomRegion(regionId, information) {
     const regionIndex = regions.findIndex(region => {
         return region.id === regionId && region.isCustom === true;
     });
 
-    if (regionIndex === -1) return;
+    if (regionIndex === -1) return false;
 
-    const oldRegion = regions[regionIndex];
-
-    const updatedRegion = {
-        ...oldRegion,
-
-        name: information.name,
-        population: information.population,
-        severity: information.severity,
-        description: information.description,
-
-        needs: information.needs.map((need, index) => ({
-            ...need,
-            id: `CN-${regionId}-${Date.now()}-${index + 1}`
-        })),
-
-        incidents: information.incidents,
-
-        updatedAt: new Date().toISOString()
-    };
+    // lat, lng و geometry عمداً فرستاده نمی‌شوند تا تغییر نکنند
+    const updatedRegion = await api(
+        "/crisis-map/regions/" + regionId,
+        {
+            method: "PUT",
+            body: {
+                name: information.name,
+                population: information.population,
+                severity: information.severity,
+                description: information.description,
+                needs: information.needs,
+                incidents: information.incidents
+            }
+        }
+    );
 
     regions[regionIndex] = updatedRegion;
-
-    const drawnIndex = drawnRegions.findIndex(region => {
-        return region.id === regionId;
-    });
-
-    if (drawnIndex !== -1) {
-        drawnRegions[drawnIndex] = updatedRegion;
-    }
 
     const layer = findCustomRegionLayer(regionId);
 
@@ -1722,12 +1637,12 @@ function updateCustomRegion(regionId, information) {
         addCustomRegionPopup(layer, updatedRegion);
     }
 
-    saveCustomRegions();
-
     resetFilters();
     updateStatistics();
 
     showRegionDetails(regionId);
+
+    return true;
 }
 
 
@@ -1821,7 +1736,7 @@ function addCustomRegionPopup(layer, region) {
    36. Delete Custom Region
 ========================================= */
 
-function deleteCustomRegion(regionId) {
+async function deleteCustomRegion(regionId) {
     const region = regions.find(item => item.id === regionId);
 
     if (!region || region.isCustom !== true) {
@@ -1834,15 +1749,20 @@ function deleteCustomRegion(regionId) {
 
     if (!confirmed) return;
 
+    try {
+        await api("/crisis-map/regions/" + regionId, {
+            method: "DELETE"
+        });
+    } catch (error) {
+        alert(error.message);
+        return;
+    }
+
     const layer = findCustomRegionLayer(regionId);
 
     if (layer && drawnItems) {
         drawnItems.removeLayer(layer);
     }
-
-    drawnRegions = drawnRegions.filter(item => {
-        return item.id !== regionId;
-    });
 
     const regionIndex = regions.findIndex(item => {
         return item.id === regionId;
@@ -1856,110 +1776,50 @@ function deleteCustomRegion(regionId) {
         resetRegionDetails();
     }
 
-    saveCustomRegions();
-
     resetFilters();
     updateStatistics();
 }
 
 
 /* =========================================
-   37. Save Custom Regions
+   37. Draw Saved Regions On The Map
 ========================================= */
 
-function saveCustomRegions() {
-    try {
-        localStorage.setItem(
-            CUSTOM_REGIONS_KEY,
-            JSON.stringify(drawnRegions)
-        );
-
-        return true;
-
-    } catch (error) {
-        console.error("Saving custom regions failed:", error);
-
-        alert(
-            "ذخیره اطلاعات مناطق در مرورگر امکان‌پذیر نشد."
-        );
-
-        return false;
-    }
-}
-
-
-/* =========================================
-   38. Load Custom Regions
-========================================= */
-
+// مناطقی که هندسه (geometry) دارند از روی داده‌ی سرور روی نقشه رسم می‌شوند
 function loadCustomRegions() {
-    let savedRegions = [];
+    regions
+        .filter(region => {
+            return region.geometry &&
+                region.geometry.type === "Polygon";
+        })
+        .forEach(region => {
+            const feature = {
+                type: "Feature",
+                properties: {
+                    id: region.id,
+                    name: region.name
+                },
+                geometry: region.geometry
+            };
 
-    try {
-        savedRegions = JSON.parse(
-            localStorage.getItem(CUSTOM_REGIONS_KEY) || "[]"
-        );
-    } catch (error) {
-        console.error("Loading custom regions failed:", error);
-        savedRegions = [];
-    }
+            const layer = L.geoJSON(feature, {
+                style: {
+                    color: "#E31E24",
+                    weight: 3,
+                    opacity: 0.9,
+                    fillColor: "#E31E24",
+                    fillOpacity: 0.2
+                }
+            });
 
-    if (!Array.isArray(savedRegions)) {
-        savedRegions = [];
-    }
+            layer.eachLayer(childLayer => {
+                childLayer._crisisRegionId = region.id;
 
-    drawnRegions = savedRegions.filter(region => {
-        return region &&
-            region.geometry &&
-            region.geometry.type === "Polygon";
-    });
+                drawnItems.addLayer(childLayer);
 
-    drawnRegions.forEach(region => {
-        region.isCustom = true;
-
-        region.needs = Array.isArray(region.needs)
-            ? region.needs
-            : [];
-
-        region.incidents = Array.isArray(region.incidents)
-            ? region.incidents
-            : [];
-
-        const alreadyExists = regions.some(item => {
-            return item.id === region.id;
+                addCustomRegionPopup(childLayer, region);
+            });
         });
-
-        if (!alreadyExists) {
-            regions.push(region);
-        }
-
-        const feature = {
-            type: "Feature",
-            properties: {
-                id: region.id,
-                name: region.name
-            },
-            geometry: region.geometry
-        };
-
-        const layer = L.geoJSON(feature, {
-            style: {
-                color: "#E31E24",
-                weight: 3,
-                opacity: 0.9,
-                fillColor: "#E31E24",
-                fillOpacity: 0.2
-            }
-        });
-
-        layer.eachLayer(childLayer => {
-            childLayer._crisisRegionId = region.id;
-
-            drawnItems.addLayer(childLayer);
-
-            addCustomRegionPopup(childLayer, region);
-        });
-    });
 }
 
 
@@ -2031,8 +1891,65 @@ function initializeRegionModal() {
    40. Initialize Application
 ========================================= */
 
-function initializeApplication() {
+const ACTIVITY_STYLES = {
+    incident: ["alert-circle", "red"],
+    need: ["alert-circle", "red"],
+    allocation: ["check-circle-2", "green"],
+    team: ["users", "blue"]
+};
+
+async function loadActivities() {
+    const container = document.getElementById("mapActivities");
+
+    if (!container) return;
+
+    try {
+        const list = await api("/crisis-map/activities?limit=5");
+
+        container.innerHTML = list.map(item => {
+            const [icon, tone] =
+                ACTIVITY_STYLES[item.type] || ["activity", "blue"];
+
+            return `
+                <div class="activity-item">
+                    <div class="activity-icon ${tone}">
+                        <i data-lucide="${icon}"></i>
+                    </div>
+
+                    <div>
+                        <strong>${escapeHTML(item.title)}</strong>
+                        <span>${escapeHTML(item.description)}</span>
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+        refreshIcons();
+    } catch (error) {
+        container.innerHTML = "";
+    }
+}
+
+async function loadSummary() {
+    try {
+        const summary = await api("/crisis-map/summary");
+        activeTeamsCount = summary.activeTeams;
+    } catch (error) {
+        activeTeamsCount = 0;
+    }
+}
+
+async function initializeApplication() {
     initializeTheme();
+
+    // اول داده از سرور خوانده می‌شود، بعد نقشه ساخته می‌شود
+    try {
+        regions = await api("/crisis-map/regions");
+    } catch (error) {
+        alert("اتصال به سرور برقرار نشد: " + error.message);
+    }
+
+    await loadSummary();
 
     initializeMap();
 
@@ -2053,6 +1970,8 @@ function initializeApplication() {
     initializeRegionModal();
 
     refreshIcons();
+
+    loadActivities();
 
     console.log(
         "CrisisRed application initialized successfully."
